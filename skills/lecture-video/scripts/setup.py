@@ -193,7 +193,7 @@ def check():
     print(f"\nEngine parts in {engine.HOME} (setup.py install downloads these):")
     need = []
     for name, ok, size, step in engine_parts():
-        print(f"  {'ok     ' if ok else 'MISSING'} {name}" + ("" if ok else f"  [{size}]"))
+        print(f"  {'ok     ' if ok else 'MISSING'} {name}  [{size}]")
         if not ok:
             need.append(step)
     if todo_user:
@@ -205,7 +205,12 @@ def check():
         print(f"\nThen setup.py install downloads: {', '.join(need)} ({TOTAL} in all when nothing is there yet; "
               "10-20 minutes on a good connection). Ask the user before running it.")
     if not todo_user and not need:
-        print("\nEverything is installed.")
+        print(f"\nEverything this skill needs is already on this computer: nothing to install or download "
+              f"(the engine takes {TOTAL} in {engine.HOME}).")
+    else:
+        todo = ([f"{len(todo_user)} tool{'s' if len(todo_user) > 1 else ''} for the user to install"] if todo_user else []) + \
+               ([f"{len(need)} engine part{'s' if len(need) > 1 else ''} for setup.py install to download"] if need else [])
+        print("\nTo do before the first video: " + ", then ".join(todo) + ".")
     print(f"\nProjects go to {engine.WORKSPACE}; the user's own characters to {engine.CHARACTERS}.")
     return 0 if not (todo_user or need or verdict) else 1
 

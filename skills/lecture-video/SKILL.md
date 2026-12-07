@@ -34,6 +34,18 @@ see (the presenter gallery) is asked in plain text instead, and a question whose
 on an earlier answer (the voice, on the presenter) waits for that answer. Keep `plan.md` in the project folder up to date: it is
 the shared record of what was decided and what is done.
 
+**Before the first question, say what it takes on this computer**, every time, even when all is
+installed. Run `python3 scripts/setup.py check` (a few seconds) and tell the user, in a few lines:
+- the five parts you will go through: content, technical, presenter and voice, time and a
+  20-second sample, then the lectures;
+- that the videos are made on this computer by a local engine (voice, lip-sync, slides, video,
+  pronunciation check) that is installed once: about 2.7 GB on a Mac, 2 GB on Windows, 10–20
+  minutes of downloads, plus a few tools the user installs themselves;
+- what the check found, plainly: either "everything it needs is already installed here (the
+  engine, 2.7 GB, is in <folder>): nothing to install", or what is missing (each tool and engine
+  part, with its size), and that it is installed in Part 2, after the content is agreed, and only
+  after their yes. If this computer does not meet the minimum, say so now, before any planning.
+
 ## Part 1. Content: what the videos are about
 
 Read `references/planning.md` first; it has the questions with good options, the kinds of video
@@ -68,7 +80,8 @@ same care for any other subject.
 
 ## Part 2. Technical: what it needs, and what to expect
 
-Run `python3 scripts/setup.py check` and tell the user, in plain words:
+Run `python3 scripts/setup.py check` again and tell the user, in plain words (all of it, also
+when nothing is missing):
 - **English only**: the narration and captions are English (Kokoro has no other voices installed).
   Slides can show any text, but the presenter speaks English.
 - **This computer**: what it is, whether it meets the minimum, and how fast it will build.
@@ -78,7 +91,9 @@ Run `python3 scripts/setup.py check` and tell the user, in plain words:
   (16 GB recommended), 10 GB free disk (the engine takes about 2 GB). Intel Macs and Linux are
   not supported. Windows builds run on the processor alone, so they are slower than on a Mac;
   after the install, `setup.py check` gives this computer's figure.
-- **What has to be installed**: the tools the check lists as missing.
+- **What it needs and what is installed**: every tool and engine part the check lists, each with
+  ok or missing (engine parts with their size), then one plain sentence: "Nothing to install or
+  download" or what has to be installed, by whom and how long it takes.
   - Mac: some the user installs in Terminal because they ask for the password (Apple's command
     line tools, Rosetta, Homebrew); the rest `setup.py install` downloads: two Python
     environments, the Kokoro voice model, Whisper tiny, Rhubarb Lip Sync and FFmpeg, about 2.7 GB.
@@ -90,8 +105,8 @@ Run `python3 scripts/setup.py check` and tell the user, in plain words:
   Either way it takes 10–20 minutes. Name each part with its size (the check prints them) and
   **ask for a clear yes before installing**.
 
-Then run `python3 scripts/setup.py install` in the background and tell the user when each part
-is done; finish with `setup.py check` again. Details, timings and fixes: `references/setup.md`.
+When something is missing and the user says yes, run `python3 scripts/setup.py install` in the
+background and tell the user when each part is done; finish with `setup.py check` again. Details, timings and fixes: `references/setup.md`.
 
 ## Part 3. Presenter and voice
 

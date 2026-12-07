@@ -100,14 +100,18 @@ Open Claude Code in any folder and say what you want, for example:
 
 > I want a 4-minute explainer on our new release process, presented by Kenji.
 
-Claude then works through five parts with you:
+Before the first question, Claude tells you what the skill needs on your computer (a local engine
+of about 2.7 GB on a Mac, 2 GB on Windows, and a few tools) and whether it is already installed:
+either "nothing to install", or exactly what is missing and how big it is. Then it works through
+five parts with you:
 
 1. **Content**: the topic and audience, what kind of video, your syllabus and materials (and
    where they are), whether to research the topic, the format (notebooks, slides, or both), how
    many lectures, where viewers ask questions, and where to create the project (by default
    `~/Desktop/Lecture Videos/<Project name>`). It writes `plan.md` there and asks you to confirm.
-2. **Technical**: what your computer has, what needs installing (with sizes), the minimum
-   requirements, and that narration is English only. Nothing is downloaded without your yes.
+2. **Technical**: what your computer has, every part the skill needs with what is installed
+   and what is missing (with sizes), the minimum requirements, and that narration is English
+   only. Nothing is downloaded without your yes.
 3. **Presenter and voice**: a numbered gallery of the 15 presenters (you write a number or a
    name), then a tour of the voices that suit that presenter (female or male) to pick from.
    None fits? It tells you how to make your own character in Gemini (see below).
