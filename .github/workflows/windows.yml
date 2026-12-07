@@ -1,6 +1,7 @@
 # Installs the engine on a clean Windows computer and makes videos the way a Windows user would:
-# the 20-second sample (bundled presenter, voice, slides drawn by Edge, lip-sync, check), a talk
-# clip of a "new" character (face found by MediaPipe), the gallery and the voice tour.
+# the 20-second sample (bundled presenter, voice, slides drawn by Edge, lip-sync, check), a
+# 5-minute lecture (how long a build takes), a talk clip of a "new" character (face found by
+# MediaPipe, compared with Apple Vision's), the gallery and the voice tour.
 # The videos and check sheets can be downloaded from the run's page (Artifacts).
 name: Windows test
 
@@ -12,15 +13,15 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash            # Git Bash, the shell Claude Code uses on Windows
         working-directory: skills/lecture-video
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -58,6 +59,38 @@ jobs:
           py -3.12 scripts/build.py "$T/sample/lecture.json" | tee build.txt
           echo "::notice title=sample::built in $(( $(date +%s) - start )) s; $(grep -E 'wrote|pronunciation' "$T/sample/build/check/report.txt" build.txt | tr '\n' ' ')"
 
+      - name: A 5-minute lecture (how long a build takes)
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/Lecture Videos/Test project"
+          mkdir -p "$T/five_minutes"
+          py -3.12 - "$T/five_minutes/lecture.json" <<'EOF'
+          import json, sys
+          topics = ["schemas", "owners", "versions", "tests", "alerts", "reviews", "lineage", "quality",
+                    "freshness", "privacy"]
+          lines = ["Let's look at {t} first, because it comes up in every team.",
+                   "The producer writes down what {t} means for this dataset, in plain words.",
+                   "Then the consumer checks that promise before using the data in a report.",
+                   "When {t} change, the contract says who has to agree, and by when.",
+                   "And that is how {t} stop being a surprise on a Monday morning!"]
+          slides = [{"id": "title", "type": "title", "title": "Data contracts\nin five minutes",
+                     "subtitle": "A timing test.", "beats": [{"text": "Hi everyone, and welcome!", "emo": "happy"}]}]
+          for i, t in enumerate(topics, 1):
+              slides.append({"id": f"s{i}", "type": "content", "heading": f"Part {i}: {t}",
+                             "blocks": [{"id": "points", "type": "bullets", "items": [
+                                 f"Write down the **{t}**", "Check them **before** use", "Agree on **changes**"]}],
+                             "beats": [{"text": l.format(t=t), **({"show": f"points:{min(k, 3)}"} if k else {})}
+                                       for k, l in enumerate(lines)]})
+          slides.append({"id": "more", "type": "resources", "title": "Keep exploring",
+                         "links": [{"title": "Data contracts", "url": "https://example.com"}],
+                         "beats": [{"text": "That's all for this test. Thanks for watching!", "emo": "happy"}]})
+          json.dump({"title": "Data contracts in five minutes", "label": "Windows timing test",
+                     "presenter": "ana", "voice": "kokoro_heart", "slides": slides},
+                    open(sys.argv[1], "w", encoding="utf-8"), indent=1)
+          EOF
+          start=$(date +%s)
+          py -3.12 scripts/build.py "$T/five_minutes/lecture.json" | tee build5.txt
+          echo "::notice title=five minutes::built in $(( $(date +%s) - start )) s; $(grep -E '^== (estimated|\[[0-9]/5\] [a-z]+ done)|wrote|pronunciation' build5.txt | tr '\n' ' ')"
+
       - name: A new character (face found by MediaPipe)
         run: |
           T="$(cygpath -u "$RUNNER_TEMP")/Lecture Videos"
@@ -66,6 +99,22 @@ jobs:
           export LECTURE_VIDEO_CHARACTERS="$T/characters"
           "$(cat video_py.txt)" scripts/picture/talk.py newface "$T/Test project/newface_talk.mp4" --voice kokoro_michael
           cp "$(py -3.12 -c "import sys; sys.path.insert(0, 'scripts'); import cast; print(cast.layers('newface'))")/rig_debug.png" "$T/Test project/newface_rig_debug.png"
+          "$(cat video_py.txt)" - <<'EOF' | tee mediapipe.txt
+          import json, sys
+          import cv2, numpy as np
+          sys.path.insert(0, "scripts")
+          import cast
+          layers = cast.layers("newface")
+          mp = json.load(open(layers / "points.json", encoding="utf-8"))["landmarks"]
+          ready_pts, ready_mask = cast.ready_faces("characters/zakaria.webp")
+          vision = json.load(open(ready_pts, encoding="utf-8"))["landmarks"]
+          px = {k: float(np.linalg.norm(np.array(mp[k]) - np.array(vision[k]), axis=1).mean()) for k in mp}
+          a = cv2.imread(str(layers / "mask.png"), 0) > 127
+          b = cv2.imread(str(ready_mask), 0) > 127
+          print("MediaPipe vs Vision on Zakaria: " + ", ".join(f"{k} {v:.1f} px" for k, v in px.items())
+                + f"; cut-out IoU {(a & b).sum() / (a | b).sum():.3f}")
+          EOF
+          echo "::notice title=mediapipe::$(cat mediapipe.txt)"
 
       - name: Gallery and voice tour
         run: |
@@ -74,7 +123,7 @@ jobs:
           py -3.12 scripts/gallery.py voices | tail -1 > tour.txt
           cp "$(cat tour.txt)" "$T/"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: windows-test
@@ -85,3 +134,4 @@ jobs:
             ${{ runner.temp }}/Lecture Videos/Test project/**/*.wav
             ${{ runner.temp }}/Lecture Videos/Test project/**/check/*
             ${{ runner.temp }}/Lecture Videos/Test project/**/build/slides/*.png
+            skills/lecture-video/*.txt
