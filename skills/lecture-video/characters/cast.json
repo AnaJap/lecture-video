@@ -1,7 +1,7 @@
 {
   "ana":     {"label": "Ana",      "gender": "female", "voice": "kokoro_heart",   "about": "long wavy brown hair, pink hoodie"},
   "mariami": {"label": "Mariami",  "gender": "female", "voice": "kokoro_sarah",   "about": "long black hair, yellow clip, denim jacket over a yellow tee"},
-  "zakaria": {"label": "Zakaria",  "gender": "male",   "voice": "kokoro_michael", "about": "short dark hair, full beard, grey hoodie"},
+  "zakaria": {"label": "Zakaria",  "gender": "male",   "voice": "kokoro_puck",    "about": "short dark hair, full beard, grey hoodie"},
   "keti":    {"label": "Keti",     "gender": "female", "voice": "kokoro_emma",    "about": "long straight black hair, black blazer, gold necklace"},
   "anna":    {"label": "Anna",     "gender": "female", "voice": "kokoro_heart",   "about": "long wavy brown hair, beige cable-knit sweater"},
   "chloe":   {"label": "Chloe",    "gender": "female", "voice": "kokoro_emma",    "about": "platinum bob, freckles, denim jacket"},

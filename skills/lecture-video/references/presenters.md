@@ -9,7 +9,7 @@ style, head and shoulders, facing the camera, on a plain light grey background.
 |---|---|---|
 | ana | long wavy brown hair, pink hoodie | Heart |
 | mariami | long black hair, yellow clip, denim jacket over a yellow tee | Sarah |
-| zakaria | short dark hair, full beard, grey hoodie | Michael |
+| zakaria | short dark hair, full beard, grey hoodie | Puck |
 | keti | long straight black hair, black blazer, gold necklace | Emma |
 | anna | long wavy brown hair, beige cable-knit sweater | Heart |
 | chloe | platinum bob, freckles, denim jacket | Emma |
