@@ -110,7 +110,7 @@ def main():
         lines += [f"file '{(build / 'slides' / (name + '.png')).as_posix()}'", f"duration {end - shows[i]:.3f}"]
     lines.append(lines[-2])
     lst = build / "slides.txt"
-    lst.write_text("\n".join(lines) + "\n")
+    lst.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     # 4. captions and timeline (check.py uses the timeline)
     srt = [f"{i + 1}\n{srt_time(s)} --> {srt_time(s + d)}\n{b['text']}\n" for i, (b, (s, d, _)) in enumerate(zip(beats, timeline))]
@@ -120,7 +120,7 @@ def main():
         "beats": [{"i": i, "slide": b["slide"], "slide_type": b["slide_type"], "show": b.get("show", ""),
                    "emo": b["emo"], "start": s, "dur": d, "pause": p,
                    "slide_from": shows[i], "text": b["text"]}
-                  for i, (b, (s, d, p)) in enumerate(zip(beats, timeline))]}, indent=1))
+                  for i, (b, (s, d, p)) in enumerate(zip(beats, timeline))]}, indent=1), encoding="utf-8")
 
     # 5. presenter
     presenter = build / "presenter.mov"

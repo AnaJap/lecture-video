@@ -1,6 +1,6 @@
 """One short talking clip of a picture presenter: a quick look at a new character (run in the video environment).
 
-  <engine>/.venv-lipsync/bin/python talk.py PRESENTER OUT.mp4 [--voice kokoro_bella] [--text "..."]
+  <video python> talk.py PRESENTER OUT.mp4 [--voice kokoro_bella] [--text "..."]
 
 Prepares the picture if needed (prepare.py), makes the voice clip in the voice environment
 (make_voice.py), finds the mouth shapes with Rhubarb, and renders a close-up on the picture's own background.
@@ -40,8 +40,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         code = ("import sys; sys.path.insert(0, %r); from pathlib import Path; import make_voice as mv; "
-                "from mlx_audio.tts.utils import load_model; "
-                "mv.synth(load_model(mv.VOICES[%r]['model']), mv.VOICES[%r], %r, Path(%r))"
+                "mv.synth(mv.load_model(mv.VOICES[%r]['model']), mv.VOICES[%r], %r, Path(%r))"
                 % (str(engine.SCRIPTS), voice, voice, text, str(tmp / "line.wav")))
         subprocess.run([str(engine.VOICE_PY), "-c", code], check=True,
                        env={**os.environ, "HF_HOME": str(engine.HF_HOME), "HF_HUB_OFFLINE": "1"})

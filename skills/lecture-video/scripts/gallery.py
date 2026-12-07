@@ -37,7 +37,7 @@ def presenters():
 <div class="voice">voice: {look['voice'].replace('kokoro_', '').title()}{gender}</div></div>""")
     cols = 4
     doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-body {{ margin: 0; width: 1800px; background: #F7F6F2; font-family: -apple-system, "Helvetica Neue", sans-serif; }}
+body {{ margin: 0; width: 1800px; background: #F7F6F2; font-family: -apple-system, "Helvetica Neue", "Segoe UI", sans-serif; }}
 h1 {{ font-size: 40px; font-weight: 600; margin: 40px 48px 8px; color: #1F1E1B; }}
 p.sub {{ font-size: 24px; color: #6B6A64; margin: 0 48px 24px; }}
 .grid {{ display: grid; grid-template-columns: repeat({cols}, minmax(0, 1fr)); gap: 24px; padding: 0 48px 48px; }}
@@ -48,7 +48,7 @@ p.sub {{ font-size: 24px; color: #6B6A64; margin: 0 48px 24px; }}
 .name {{ font-size: 30px; font-weight: 600; margin-top: 14px; color: #1F1E1B; }}
 .n {{ display: inline-block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%;
       background: #0F6E56; color: #fff; font-size: 22px; margin-right: 10px; vertical-align: 3px; }}
-.k {{ font-family: Menlo, monospace; font-size: 18px; color: #8A8880; font-weight: 400; margin-left: 4px; }}
+.k {{ font-family: Menlo, Consolas, monospace; font-size: 18px; color: #8A8880; font-weight: 400; margin-left: 4px; }}
 .about {{ font-size: 20px; color: #3D3C38; margin-top: 6px; line-height: 1.35; min-height: 54px; }}
 .voice {{ font-size: 19px; color: #0F6E56; margin-top: 6px; }}
 </style></head><body><h1>Presenters</h1>
@@ -71,8 +71,8 @@ def voices():
 def choice(args):
     if args:
         CHOICE.parent.mkdir(parents=True, exist_ok=True)
-        CHOICE.write_text(json.dumps({"presenter": args[0], "voice": args[1]}))
-    print(CHOICE.read_text() if CHOICE.exists() else "{}")
+        CHOICE.write_text(json.dumps({"presenter": args[0], "voice": args[1]}), encoding="utf-8")
+    print(CHOICE.read_text(encoding="utf-8") if CHOICE.exists() else "{}")
 
 
 if __name__ == "__main__":

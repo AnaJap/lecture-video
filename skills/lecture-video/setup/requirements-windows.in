@@ -1,0 +1,15 @@
+# The engine on Windows: one Python 3.12 environment for the voice (Kokoro on PyTorch, CPU) and the
+# video (OpenCV, librosa, Whisper through transformers, MediaPipe for new characters' faces).
+# setup.py install uses requirements-windows.txt, made from this file with:
+#   uv pip compile requirements-windows.in --python-platform x86_64-pc-windows-msvc --python-version 3.12 -o requirements-windows.txt
+kokoro
+misaki[en]
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+torch
+transformers==5.26.0
+huggingface_hub
+numpy
+opencv-python-headless
+librosa==1.0.1
+soundfile
+mediapipe

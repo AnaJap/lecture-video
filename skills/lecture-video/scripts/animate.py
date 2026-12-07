@@ -33,7 +33,7 @@ def mouth_cues(beats, timeline, voice_dir: Path, out: Path):
             subprocess.run([str(RHUBARB), "--quiet", "-f", "json", "--extendedShapes", "GHX",
                             "-d", str(txt), "-o", str(js), str(pcm)], check=True)
             pcm.unlink()
-        return json.loads(js.read_text())["mouthCues"]
+        return json.loads(js.read_text(encoding="utf-8"))["mouthCues"]
 
     with ThreadPoolExecutor(8) as ex:
         per_beat = list(ex.map(one, range(len(beats))))

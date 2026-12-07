@@ -1,0 +1,87 @@
+# Installs the engine on a clean Windows computer and makes videos the way a Windows user would:
+# the 20-second sample (bundled presenter, voice, slides drawn by Edge, lip-sync, check), a talk
+# clip of a "new" character (face found by MediaPipe), the gallery and the voice tour.
+# The videos and check sheets can be downloaded from the run's page (Artifacts).
+name: Windows test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-support]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash            # Git Bash, the shell Claude Code uses on Windows
+        working-directory: skills/lecture-video
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tools a user installs with winget (here from Chocolatey and pip)
+        run: |
+          choco install ffmpeg -y --no-progress > /dev/null
+          python -m pip install --quiet uv
+          ffmpeg -version | head -1
+          uv --version
+
+      - name: setup.py check (before)
+        run: py -3.12 scripts/setup.py check || true
+
+      - name: setup.py install
+        run: |
+          start=$(date +%s)
+          py -3.12 scripts/setup.py install
+          echo "::notice title=install::engine installed in $(( $(date +%s) - start )) s"
+
+      - name: setup.py check (after)
+        run: |
+          py -3.12 scripts/setup.py check | tee check.txt
+          echo "::notice title=check::$(grep -E '^(This computer|Verdict|Speed)' check.txt | tr '\n' ' ')"
+          py -3.12 -c "import sys; sys.path.insert(0, 'scripts'); import engine; print(engine.VIDEO_PY)" > video_py.txt
+          du -sh "$(py -3.12 -c "import sys; sys.path.insert(0, 'scripts'); import engine; print(engine.HOME)")"
+
+      - name: The 20-second sample (slides drawn by Edge)
+        env:
+          LECTURE_VIDEO_CHROME: C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/Lecture Videos/Test project"
+          mkdir -p "$T/sample"
+          cp references/sample-lecture.json "$T/sample/lecture.json"
+          start=$(date +%s)
+          py -3.12 scripts/build.py "$T/sample/lecture.json" | tee build.txt
+          echo "::notice title=sample::built in $(( $(date +%s) - start )) s; $(grep -E 'wrote|pronunciation' "$T/sample/build/check/report.txt" build.txt | tr '\n' ' ')"
+
+      - name: A new character (face found by MediaPipe)
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/Lecture Videos"
+          mkdir -p "$T/characters"
+          cp characters/zakaria.webp "$T/characters/newface.webp"
+          export LECTURE_VIDEO_CHARACTERS="$T/characters"
+          "$(cat video_py.txt)" scripts/picture/talk.py newface "$T/Test project/newface_talk.mp4" --voice kokoro_michael
+          cp "$(py -3.12 -c "import sys; sys.path.insert(0, 'scripts'); import cast; print(cast.layers('newface'))")/rig_debug.png" "$T/Test project/newface_rig_debug.png"
+
+      - name: Gallery and voice tour
+        run: |
+          T="$(cygpath -u "$RUNNER_TEMP")/Lecture Videos/Test project"
+          cp "$(py -3.12 scripts/gallery.py presenters | tail -1)" "$T/"
+          py -3.12 scripts/gallery.py voices | tail -1 > tour.txt
+          cp "$(cat tour.txt)" "$T/"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test
+          path: |
+            ${{ runner.temp }}/Lecture Videos/Test project/**/*.mp4
+            ${{ runner.temp }}/Lecture Videos/Test project/**/*.srt
+            ${{ runner.temp }}/Lecture Videos/Test project/**/*.png
+            ${{ runner.temp }}/Lecture Videos/Test project/**/*.wav
+            ${{ runner.temp }}/Lecture Videos/Test project/**/check/*
+            ${{ runner.temp }}/Lecture Videos/Test project/**/build/slides/*.png

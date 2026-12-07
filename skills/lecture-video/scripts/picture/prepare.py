@@ -3,8 +3,9 @@
   <engine>/.venv-lipsync/bin/python prepare.py IMAGE OUT_DIR
 
 1. The picture is made square, 1024 px (a taller picture keeps its top part, where the face is).
-2. Apple Vision (face_points.swift, built into macOS, nothing downloaded) finds the face points and
-   cuts the character out from the background.
+2. The face points and the cut-out: the bundled presenters come with them (characters/faces/, made
+   once with Apple Vision). For any other picture a face finder makes them: Apple Vision on a Mac
+   (face_points.swift, built into macOS), MediaPipe elsewhere (face_points_mp.py).
 3. rig.py measures the eyelids, iris, lips, brows and chin.
 Writes OUT_DIR/image.png, mask.png, points.json, rig.json, rig_debug.png (check the lines),
 preview.png (on the lecture's mint circle) and done. Exits with a clear message when the picture
@@ -23,6 +24,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
+import cast  # noqa: E402
 import engine  # noqa: E402
 import rig as rigmod  # noqa: E402
 
@@ -76,11 +78,20 @@ def main():
         sys.exit(f"cannot read {src}")
     img = square(img)
     cv2.imwrite(str(out / "image.png"), img)
-    r = subprocess.run([str(face_points_tool()), str(out / "image.png"), str(out / "mask.png"), str(out / "points.json")],
-                       capture_output=True, text=True)
-    if r.returncode or not (out / "points.json").exists():
-        sys.exit(f"finding the face failed: {r.stderr.strip()[-400:]}")
-    pts = json.loads((out / "points.json").read_text())
+    ready = cast.ready_faces(src)
+    if ready:                                   # a bundled presenter: no face finder needed
+        shutil.copyfile(ready[0], out / "points.json")
+        shutil.copyfile(ready[1], out / "mask.png")
+    else:
+        if engine.FACE_FINDER == "vision":
+            cmd = [str(face_points_tool())]
+        else:
+            cmd = [sys.executable, str(HERE / "face_points_mp.py")]
+        r = subprocess.run(cmd + [str(out / "image.png"), str(out / "mask.png"), str(out / "points.json")],
+                           capture_output=True, text=True)
+        if r.returncode or not (out / "points.json").exists():
+            sys.exit(f"finding the face failed: {(r.stderr or r.stdout).strip()[-400:]}")
+    pts = json.loads((out / "points.json").read_text(encoding="utf-8"))
     if not pts.get("landmarks"):
         sys.exit(f"no face found in {src.name}: use a front-facing head-and-shoulders picture")
     if abs(pts.get("yaw", 0)) > 0.35 or abs(pts.get("roll", 0)) > 0.3:
@@ -89,14 +100,14 @@ def main():
     if mask is None or (mask > 128).mean() < 0.1:
         sys.exit(f"could not cut the character out of {src.name}: use a plain background")
     rig = rigmod.make_rig(img, pts)
-    (out / "rig.json").write_text(json.dumps(rig, indent=1))
+    (out / "rig.json").write_text(json.dumps(rig, indent=1), encoding="utf-8")
     cv2.imwrite(str(out / "rig_debug.png"), rigmod.debug_image(img, rig))
     bad = rigmod.problems(rig)
     if bad:
         sys.exit(f"{src.name} cannot be animated well:\n  " + "\n  ".join(bad) +
                  f"\nsee {out / 'rig_debug.png'}; a picture with the eyes open and the mouth closed works best")
     cv2.imwrite(str(out / "preview.png"), preview(img, mask))
-    (out / "done").write_text(src.name)
+    (out / "done").write_text(src.name, encoding="utf-8")
     print(f"ready: {out}")
 
 

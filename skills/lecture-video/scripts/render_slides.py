@@ -68,7 +68,7 @@ def highlight(line):
 CSS = """
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; }
-body { background: #F7F6F2; color: #1F1E1B; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+body { background: #F7F6F2; color: #1F1E1B; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
        position: relative; }
 body.tint { background: linear-gradient(135deg, #F7F6F2 0%, #EAF4EE 100%); }
 .top { position: absolute; top: 56px; left: 96px; right: 96px; display: flex; justify-content: space-between;
@@ -81,8 +81,8 @@ h3 { font-size: 26px; font-weight: 600; color: #6B6A64; text-transform: uppercas
 p, li { font-size: 34px; line-height: 1.45; color: #3D3C38; }
 p.lead { margin-bottom: 22px; }
 ul { margin-left: 36px; } li { margin-bottom: 14px; }
-code, .mono { font-family: "SF Mono", Menlo, monospace; font-size: .9em; background: #ECEAE2; padding: 2px 8px; border-radius: 6px; }
-pre { font-family: "SF Mono", Menlo, monospace; border-radius: 14px; white-space: pre; width: max-content; min-width: 100%; }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: #ECEAE2; padding: 2px 8px; border-radius: 6px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; border-radius: 14px; white-space: pre; width: max-content; min-width: 100%; }
 .row { display: flex; gap: 28px; align-items: flex-start; }
 .row > .blk { flex: 0 1 auto; }
 .row pre { min-width: 0; }
@@ -121,13 +121,13 @@ td.mono { background: none; padding: 18px 20px; font-size: 27px; border-radius: 
 .res li { font-size: 30px; margin-bottom: 10px; padding: 6px 14px; margin-left: -14px; border-radius: 10px; }
 .res .path { font-size: 27px; }
 .res .what { color: #6B6A64; }
-.res .url { display: block; font-family: "SF Mono", Menlo, monospace; font-size: 22px; color: #0F6E56; }
+.res .url { display: block; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 22px; color: #0F6E56; }
 .slack { display: flex; gap: 26px; align-items: center; background: #FFFFFF; border: 1.5px solid #DDDBD2;
          border-radius: 16px; padding: 24px 30px; margin-top: 16px; }
 .slack .hash { flex: none; width: 76px; height: 76px; border-radius: 18px; background: #4A154B; color: #FFFFFF;
                font-size: 50px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .slack p { font-size: 30px; line-height: 1.4; }
-.slack .chan { font-family: "SF Mono", Menlo, monospace; font-weight: 600; color: #4A154B; }
+.slack .chan { font-family: "SF Mono", Menlo, Consolas, monospace; font-weight: 600; color: #4A154B; }
 .slack .hash.ask { background: #0F6E56; }
 
 /* pictures */

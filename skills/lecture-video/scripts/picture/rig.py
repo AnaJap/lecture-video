@@ -5,6 +5,7 @@ then reads the picture's own colours. Used by prepare.py.
   python rig.py IMAGE POINTS.json OUT_RIG.json [DEBUG.png]
 """
 import json
+from pathlib import Path
 import sys
 
 import cv2
@@ -246,8 +247,8 @@ def debug_image(img, rig):
 
 def main():
     img = cv2.imread(sys.argv[1])
-    rig = make_rig(img, json.load(open(sys.argv[2])))
-    json.dump(rig, open(sys.argv[3], "w"), indent=1)
+    rig = make_rig(img, json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")))
+    Path(sys.argv[3]).write_text(json.dumps(rig, indent=1), encoding="utf-8")
     if len(sys.argv) > 4:
         cv2.imwrite(sys.argv[4], debug_image(img, rig))
     for p in problems(rig):

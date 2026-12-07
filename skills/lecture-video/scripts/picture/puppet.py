@@ -451,10 +451,10 @@ class Puppet:
         img = cv2.imread(str(d / "image.png"), cv2.IMREAD_COLOR)
         mask = cv2.imread(str(d / "mask.png"), cv2.IMREAD_GRAYSCALE)
         self.rgba = np.dstack([img, mask])
-        self.rig = json.loads((d / "rig.json").read_text())
+        self.rig = json.loads((d / "rig.json").read_text(encoding="utf-8"))
         self.face = Face(self.rig)
         self.eyes = [self.face.eye_prep(e, self.rgba) for e in self.rig["eyes"]]
-        lm = json.loads((d / "points.json").read_text())["landmarks"]
+        lm = json.loads((d / "points.json").read_text(encoding="utf-8"))["landmarks"]
         brows = []
         for k in ("leftEyebrow", "rightEyebrow"):
             poly = np.array(lm[k])
@@ -577,7 +577,7 @@ def make(beats, timeline, total, narration, voice_dir, out_path, rig_dir, lipsyn
 # ---------------------------------------------------------------- one clip (tests, samples)
 def clip(rig_dir, wav, cues, out, size=720, pad_in=0.6, pad_out=0.9, seed=3):
     """A close-up MP4 of the picture saying one audio clip (its own background). cues: Rhubarb JSON."""
-    rc = json.loads(Path(cues).read_text())["mouthCues"]
+    rc = json.loads(Path(cues).read_text(encoding="utf-8"))["mouthCues"]
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(wav)], capture_output=True, text=True, check=True).stdout)
     n = int(math.ceil((dur + pad_in + pad_out) * FPS))

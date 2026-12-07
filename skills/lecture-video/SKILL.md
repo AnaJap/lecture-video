@@ -1,6 +1,6 @@
 ---
 name: lecture-video
-description: Plan and make narrated lecture videos on any topic — a course or lecture series, a single explainer, an onboarding walkthrough, a "what's new" update or a code walkthrough — from a syllabus, notes, slides, docs, research or Jupyter notebooks. Each video has clean 1080p slides with highlights that follow the narration, section breaks with goals, a closing slide with materials and where to ask questions, English captions, and a lip-synced 3D animated-film style presenter (Maya, Kenji, Keti and others, or a new character from a picture) speaking in a chosen voice; slides can also come out as a PDF deck and lectures as Jupyter notebooks. Everything runs locally on a Mac with Apple silicon. Use this whenever the user wants a lecture, lesson, course, training, tutorial, explainer or walkthrough video, a video "presented by" an avatar or character, a narrated version of a notebook or slide deck, wants to remake, re-voice, re-cast or tweak such a video, or add a new presenter from a picture, even if they only say "make the video for notebook 3", "do lecture 5 next", "turn my syllabus into videos" or "I saved priya.png".
+description: Plan and make narrated lecture videos on any topic — a course or lecture series, a single explainer, an onboarding walkthrough, a "what's new" update or a code walkthrough — from a syllabus, notes, slides, docs, research or Jupyter notebooks. Each video has clean 1080p slides with highlights that follow the narration, section breaks with goals, a closing slide with materials and where to ask questions, English captions, and a lip-synced 3D animated-film style presenter (Maya, Kenji, Keti and others, or a new character from a picture) speaking in a chosen voice; slides can also come out as a PDF deck and lectures as Jupyter notebooks. Everything runs locally, on a Mac with Apple silicon or a Windows 10/11 PC. Use this whenever the user wants a lecture, lesson, course, training, tutorial, explainer or walkthrough video, a video "presented by" an avatar or character, a narrated version of a notebook or slide deck, wants to remake, re-voice, re-cast or tweak such a video, or add a new presenter from a picture, even if they only say "make the video for notebook 3", "do lecture 5 next", "turn my syllabus into videos" or "I saved priya.png".
 ---
 
 # Lecture videos
@@ -11,12 +11,20 @@ the brows on emphasised words and glances at the slide while the part being talk
 Section cards between parts state each part's goal; the last slide lists materials, docs and where
 to ask questions. Captions (`.srt`) come with every video, and a PDF of the slides on request.
 
-Narration is **English only** (Kokoro voices). Everything runs locally and free on a Mac with Apple
-silicon: Kokoro for the voice, Rhubarb for lip-sync, Apple Vision for finding faces, headless
-Chrome for drawing slides, FFmpeg for video, Whisper tiny to check pronunciation.
+Narration is **English only** (Kokoro voices). Everything runs locally and free, on a Mac with
+Apple silicon or on Windows 10/11 (64-bit): Kokoro for the voice (on Apple's MLX on a Mac, on
+PyTorch on Windows: the same voices), Rhubarb for lip-sync, headless Chrome or Edge for drawing
+slides, FFmpeg for video, Whisper tiny to check pronunciation. The 15 bundled presenters come with
+their face points; a new character's face is found by Apple Vision on a Mac, MediaPipe on Windows.
 
 All commands below run from this skill's folder (the "Base directory" shown when the skill loads).
 `python3 scripts/engine.py` shows where everything lives.
+
+**On Windows** (Claude Code runs commands in Git Bash there): use `py -3.12` wherever this guide
+says `python3`, and the engine's Python, `engine.VIDEO_PY` (`<engine>/.venv/Scripts/python.exe`,
+printed by `scripts/engine.py`), wherever it says `<engine>/.venv-lipsync/bin/python` or
+`.venv-voice/bin/python`. The default project folder is `Lecture Videos` on the user's Desktop
+(`engine.WORKSPACE`; it follows the Desktop into OneDrive).
 
 **Work through the parts in order, as a conversation.** Don't jump to building: first agree on the
 content, then the setup, then the look, then a sample. Ask a few questions at a time with
@@ -44,8 +52,8 @@ that fit this style, and the `plan.md` template. In short, find out:
 6. **How many and how long**: number of lectures and minutes each (4–7 minutes each works well;
    suggest a split from the syllabus).
 7. **Where viewers ask questions**: a Slack channel, an email address, a forum, or nothing.
-8. **Where to create the project**: offer `~/Desktop/Lecture Videos/<Project name>` first (the
-   default, `engine.WORKSPACE`), or a folder they choose. Create it and write `plan.md` there.
+8. **Where to create the project**: offer `<Desktop>/Lecture Videos/<Project name>` first (the
+   default, `engine.WORKSPACE`; give the real path `engine.py` prints), or a folder they choose. Create it and write `plan.md` there.
    If they choose another place for all their projects, remember it:
    `python3 scripts/setup.py config --workspace "<folder>"`.
 
@@ -61,15 +69,24 @@ same care for any other subject.
 Run `python3 scripts/setup.py check` and tell the user, in plain words:
 - **English only**: the narration and captions are English (Kokoro has no other voices installed).
   Slides can show any text, but the presenter speaks English.
-- **This Mac**: what it is, whether it meets the minimum, and how fast it will build.
-  Minimum: Mac with Apple silicon (M1 or later), macOS 14+, 8 GB memory (16 GB recommended),
+- **This computer**: what it is, whether it meets the minimum, and how fast it will build.
+  Minimum on a Mac: Apple silicon (M1 or later), macOS 14+, 8 GB memory (16 GB recommended),
   8 GB free disk (the engine takes 2.7 GB; each lecture needs about 1 GB while it builds).
-  An Intel Mac, Windows or Linux cannot run it (the voice model needs Apple silicon).
-- **What has to be installed**: the tools the check lists as missing. Some the user installs
-  in Terminal because they ask for the password (Apple's command line tools, Rosetta, Homebrew);
-  the rest `setup.py install` downloads: two Python environments, the Kokoro voice model, Whisper
-  tiny, Rhubarb Lip Sync and FFmpeg, about 2.7 GB, 10–20 minutes. Name each with its size
-  (the check prints them) and **ask for a clear yes before installing**.
+  Minimum on Windows: Windows 10 or 11, 64-bit on Intel or AMD (x64; not ARM), 8 GB memory
+  (16 GB recommended), 10 GB free disk (the engine takes about 2 GB). Intel Macs and Linux are
+  not supported. Windows builds run on the processor alone, so they are slower than on a Mac;
+  after the install, `setup.py check` gives this computer's figure.
+- **What has to be installed**: the tools the check lists as missing.
+  - Mac: some the user installs in Terminal because they ask for the password (Apple's command
+    line tools, Rosetta, Homebrew); the rest `setup.py install` downloads: two Python
+    environments, the Kokoro voice model, Whisper tiny, Rhubarb Lip Sync and FFmpeg, about 2.7 GB.
+  - Windows: the user installs Python 3.12 and FFmpeg with winget in PowerShell
+    (`winget install Python.Python.3.12`, `winget install Gyan.FFmpeg`, optionally
+    `winget install astral-sh.uv` for a faster install) and restarts Claude Code; Edge is already
+    there. `setup.py install` downloads one Python environment, the Kokoro voice model, Whisper
+    tiny, Rhubarb Lip Sync and MediaPipe's face model, about 2 GB.
+  Either way it takes 10–20 minutes. Name each part with its size (the check prints them) and
+  **ask for a clear yes before installing**.
 
 Then run `python3 scripts/setup.py install` in the background and tell the user when each part
 is done; finish with `setup.py check` again. Details, timings and fixes: `references/setup.md`.
@@ -109,8 +126,8 @@ clip to check before it presents anything.
 - Writing: about 5–10 minutes per lecture for you to draft from materials or a notebook
   (longer with research or new notebooks), plus the user's review.
 - Building: `python3 scripts/build.py <lecture.json> --estimate` once a lecture exists; before
-  that, about 3 minutes per 5-minute lecture on an M5 (`setup.py check` prints this Mac's figure;
-  M1 machines take about twice as long). Lectures build one after another.
+  that, about 3 minutes per 5-minute lecture on an M5 (`setup.py check` prints this computer's
+  figure; M1 machines take about twice as long, Windows PCs more). Lectures build one after another.
 Give one total ("6 lectures: about 1.5 hours, most of it hands-off") and say you will report
 progress after each lecture.
 

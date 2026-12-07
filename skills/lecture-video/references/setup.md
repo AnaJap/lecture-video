@@ -1,25 +1,26 @@
 # Setup: requirements, what is installed where, fixes (Part 2)
 
-`python3 scripts/setup.py check` reports this Mac against the requirements, the tools it has, and
+`python3 scripts/setup.py check` (Windows: `py -3.12 scripts/setup.py check`) reports this computer against the requirements, the tools it has, and
 the engine parts that are missing with their sizes. `setup.py install` downloads the engine parts
 (ask the user first); `setup.py install --dry-run` prints its commands without running them.
 
 ## Requirements
 
-| | Minimum | Recommended |
+| | Mac | Windows |
 |---|---|---|
-| Computer | Mac with Apple silicon (M1 or later) | M3 or later |
-| macOS | 14 (Sonoma) | the latest |
-| Memory | 8 GB | 16 GB |
-| Free disk | 8 GB | 15 GB or more for a long series |
-| Network | for the one-time install (about 2.7 GB) | |
+| Computer | Apple silicon (M1 or later; M3 or later recommended) | 64-bit Intel or AMD (x64) |
+| System | macOS 14 (Sonoma) or later | Windows 10 (1809 or later) or 11 |
+| Memory | 8 GB (16 GB recommended) | 8 GB (16 GB recommended) |
+| Free disk | 8 GB (15 GB or more for a long series) | 10 GB |
+| Network | for the one-time install (about 2.7 GB) | for the one-time install (about 2 GB) |
 
-Not supported: Intel Macs, Windows, Linux (the Kokoro voice runs on Apple's MLX, which needs
-Apple silicon; the face finder uses Apple Vision). Narration is English only.
+Not supported: Intel Macs, Windows on ARM, Linux. Narration is English only.
 
 ## What gets installed
 
-Tools on the Mac (the user installs these; `check` prints the commands):
+### On a Mac
+
+Tools (the user installs these; `check` prints the commands):
 
 | Tool | Why | How |
 |---|---|---|
@@ -41,7 +42,35 @@ The engine (`setup.py install`, into `engine.HOME`, by default
 | `models/whisper-tiny` (Hugging Face `openai/whisper-tiny`, MIT) | ~150 MB | `check.py` |
 | `tools/rhubarb`: Rhubarb Lip Sync 1.14 (GitHub DanielSWolf/rhubarb-lip-sync, MIT) | ~160 MB | lip-sync cues |
 
-Settings (`setup.py config`, stored in `~/.config/lecture-video/config.json`; environment
+### On Windows
+
+Tools (the user installs these in PowerShell; `check` prints the commands). After a winget
+install, restart Claude Code so the new programs are on its PATH (the scripts also look in
+winget's and Chocolatey's folders themselves).
+
+| Tool | Why | How |
+|---|---|---|
+| Python 3.12 | runs these scripts (`py -3.12`), makes the environment | `winget install Python.Python.3.12` |
+| uv (optional) | installs the environment faster | `winget install astral-sh.uv` |
+| FFmpeg | audio and video | `winget install Gyan.FFmpeg` |
+| Edge or Chrome | draws slides headless | Edge comes with Windows |
+| Git for Windows | Claude Code needs it on Windows (its shell is Git Bash) | https://git-scm.com |
+
+The engine (`setup.py install`, into `engine.HOME`, by default `%LOCALAPPDATA%\lecture-video\engine`):
+
+| Part | Size | Used by |
+|---|---|---|
+| `.venv`: Python 3.12, kokoro (PyTorch, CPU), misaki, spaCy + en_core_web_sm, OpenCV, librosa, transformers, MediaPipe (versions in `setup/requirements-windows.txt`, made from `requirements-windows.in`) | ~1.5 GB | everything |
+| `models/hf`: Kokoro-82M with the 9 voices (Hugging Face `hexgrad/Kokoro-82M`, Apache 2.0) | ~320 MB | `make_voice.py` |
+| `models/whisper-tiny` (Hugging Face `openai/whisper-tiny`, MIT) | ~150 MB | `check.py` |
+| `tools/rhubarb`: Rhubarb Lip Sync 1.14 for Windows (MIT) | ~90 MB | lip-sync cues |
+| `models/face_landmarker.task`: MediaPipe Face Landmarker (Google, Apache 2.0) | ~4 MB | a new character's face (`picture/face_points_mp.py`) |
+
+Caches: `%LOCALAPPDATA%\lecture-video\cache`. Settings: `%APPDATA%\lecture-video\config.json`.
+
+### Settings
+
+Settings (`setup.py config`, stored in `~/.config/lecture-video/config.json`, on Windows `%APPDATA%\lecture-video\config.json`; environment
 variables `LECTURE_VIDEO_ENGINE`, `_WORKSPACE`, `_CHARACTERS`, `_CHROME` win over it):
 `engine` (the folder above), `workspace` (new projects, default `~/Desktop/Lecture Videos`),
 `characters` (the user's own presenters, default `<workspace>/characters`), `chrome`.
@@ -57,18 +86,25 @@ Per lecture, next to `lecture.json`: `build/slides` (HTML and PNG per slide stat
 `<folder>.srt` and, with `"deck": true`, `<folder>_slides.pdf`. The presenter animation
 (`build/presenter.mov`, about 1 GB) is deleted after encoding; it is re-made on every build.
 
-## Timings (Apple M5; `engine.speed_factor()` scales them: M1 about 2.2×, M2 1.8×, M3 1.4×, M4 1.15×)
+## Timings (Apple M5; `engine.speed_factor()` scales them: M1 about 2.2×, M2 1.8×, M3 1.4×, M4 1.15×; on Windows a short timing test after the install gives the factor)
 
 - install: 10–20 minutes, mostly downloads
 - slides: about 1 s per slide state, 4 at a time (unchanged ones are skipped)
 - presenter: about 3 s to prepare, once per picture (the face finder builds once, a few seconds)
-- voice: about 0.3 s per sentence (first load 2 s); unchanged sentences are reused
+- voice: about 0.3 s per sentence on MLX (first load 2 s); with PyTorch (Windows) about 0.6 s per
+  sentence on the processor, plus about 25 s to load; unchanged sentences are reused
 - video: animation about 100 frames/s, Rhubarb about 0.6 s per sentence (8 at a time), encoding
   about 20 s per 5 minutes
 - check: about 30 s
 - in all: a 5-minute lecture in about 3 minutes; `build.py <lecture.json> --estimate` gives the figure
 
 ## Problems seen before
+
+- **Windows: `ffmpeg` or `py` is not found right after a winget install**: Claude Code was started
+  before the install; restart it.
+- **Windows: the Desktop is in OneDrive**: `engine.WORKSPACE` follows it (it reads the Desktop's
+  real place); a project inside OneDrive works, but the `build/` folders sync too: choose a folder
+  outside OneDrive with `setup.py config --workspace` if syncing is slow.
 
 - **Rhubarb does not start** ("Bad CPU type"): Rosetta is missing; the user runs
   `softwareupdate --install-rosetta --agree-to-license`.

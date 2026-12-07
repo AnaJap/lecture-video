@@ -92,10 +92,10 @@ Turn the person in the first picture into a character in exactly the same 3D ani
 
 ```bash
 python3 scripts/cast.py                         # the new name should be listed, "(own)"
-"<engine>/.venv-lipsync/bin/python" scripts/picture/talk.py <name> "<project>/<name>_talk_test.mp4"
+"<video python>" scripts/picture/talk.py <name> "<project>/<name>_talk_test.mp4"   # engine.VIDEO_PY
 ```
-`talk.py` prepares the picture once (about 3 s: square 1024 px, Apple Vision face points and
-cut-out, eyelid, lip and brow lines), then speaks one line in the character's usual voice
+`talk.py` prepares the picture once (about 3 s: square 1024 px, face points and cut-out from Apple
+Vision on a Mac or MediaPipe on Windows, then the eyelid, lip and brow lines), then speaks one line in the character's usual voice
 (`--voice` to try another). Look at a few frames (`ffmpeg -ss 2 -i clip.mp4 -frames:v 1 f.png`):
 the mouth opens between the lips (not under a moustache), blinks close the eyes fully, brows
 lift in one piece. Then send the clip to the user.

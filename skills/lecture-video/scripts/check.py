@@ -64,7 +64,7 @@ def main():
     ap.add_argument("--video", required=True)
     args = ap.parse_args()
     build, video = Path(args.build), Path(args.video)
-    tl = json.loads((build / "timeline.json").read_text())
+    tl = json.loads((build / "timeline.json").read_text(encoding="utf-8"))
     beats = tl["beats"]
     out = build / "check"
     out.mkdir(exist_ok=True)
@@ -118,7 +118,7 @@ def main():
 
     report.append(f"look at: {out / 'slides_sheet.jpg'}")
     report.append(f"look at: {out / 'presenter_sheet.jpg'}")
-    (out / "report.txt").write_text("\n".join(report) + "\n")
+    (out / "report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report))
 
 

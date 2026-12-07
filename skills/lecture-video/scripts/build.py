@@ -28,14 +28,14 @@ STEPS = ["slides", "deck", "presenter", "voice", "video", "check"]
 
 
 def estimate(lec, prepared=True):
-    """Seconds per step on this Mac (measured on an Apple M5, scaled by engine.speed_factor)."""
+    """Seconds per step on this computer (measured on an Apple M5, scaled by engine.speed_factor)."""
     bs = lecture.beats(lec)
     words = sum(len(b["text"].split()) for b in bs)
     dur = words / lecture.WORDS_PER_SEC + 0.55 * len(bs) + 1.3 * len(lec["slides"]) + 1.0 * len(lecture.sections(lec))
     states = len({(b["slide"], b.get("show", "")) for b in bs} | {(s["id"], "") for s in lec["slides"]})
     f = engine.speed_factor()
     est = {"slides": 0.3 * states + 2, "deck": 3, "presenter": 0 if prepared else 30,
-           "voice": 0.3 * len(bs) + 3, "video": 0.33 * dur + 0.08 * len(bs) + 10, "check": 30}
+           "voice": 0.3 * len(bs) + 3 if engine.VOICE_BACKEND == "mlx" else 0.6 * len(bs) + 25, "video": 0.33 * dur + 0.08 * len(bs) + 10, "check": 30}
     return dur, {k: v * f for k, v in est.items()}
 
 
@@ -98,12 +98,13 @@ def main():
     dur, est = estimate(lec, prepared=(layers / "done").exists())
     est = {k: v for k, v in est.items() if k in steps}
     if args.estimate:
-        print(f"video about {dur / 60:.1f} min; build about {sum(est.values()) / 60:.1f} min on this Mac "
-              f"({engine.chip() or 'unknown chip'})")
+        print(f"video about {dur / 60:.1f} min; build about {sum(est.values()) / 60:.1f} min on this computer "
+              f"({engine.chip() or 'unknown processor'})")
         return
-    gaps = engine.missing(steps + (["picture"] if "presenter" in steps else []))
+    finder = "presenter" in steps and not (layers / "done").exists() and not cast.ready_faces(entry["image"])
+    gaps = engine.missing(steps + (["picture"] if finder else []))
     if gaps:
-        sys.exit("missing parts of the engine (run: python3 scripts/setup.py check):\n  " + "\n  ".join(gaps))
+        sys.exit("missing parts of the engine (run: scripts/setup.py check):\n  " + "\n  ".join(gaps))
 
     build = folder / "build"
     print(f"presenter {who}, voice {voice}, output {out}")

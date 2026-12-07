@@ -20,13 +20,13 @@ import engine  # noqa: E402
 
 EXTS = (".png", ".webp", ".jpg", ".jpeg")
 F, M = "female", "male"
-PICTURE_CODE = ["picture/prepare.py", "picture/rig.py", "picture/face_points.swift"]
+PICTURE_CODE = ["picture/prepare.py", "picture/rig.py", "picture/face_points.swift", "picture/face_points_mp.py"]
 
 
 def _meta(folder):
     p = folder / "cast.json"
     try:
-        return json.loads(p.read_text()) if p.exists() else {}
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     except ValueError:
         return {}
 
@@ -65,6 +65,17 @@ def get(name):
     return pictures().get((name or "").lower())
 
 
+def ready_faces(image):
+    """The face points and cut-out made once for a bundled picture (characters/faces/), so it needs no
+    face finder: (points.json, mask.png), or None. The name carries the picture's hash, so a changed
+    picture is not matched."""
+    image = Path(image)
+    h = hashlib.sha1(image.read_bytes()).hexdigest()[:10]
+    pts = engine.BUNDLED_FACES / f"{image.stem.lower()}-{h}.json"
+    mask = engine.BUNDLED_FACES / f"{image.stem.lower()}-{h}_mask.png"
+    return (pts, mask) if pts.exists() and mask.exists() else None
+
+
 def layers(name):
     """Where a presenter's prepared files live (cached; re-made when the picture or the code changes)."""
     e = get(name)
@@ -72,7 +83,10 @@ def layers(name):
         raise KeyError(name)
     h = hashlib.sha1(e["image"].read_bytes())
     for c in PICTURE_CODE:
-        h.update((engine.SCRIPTS / c).read_bytes())
+        if (engine.SCRIPTS / c).exists():
+            h.update((engine.SCRIPTS / c).read_bytes())
+    for f in ready_faces(e["image"]) or ():
+        h.update(f.read_bytes())
     return engine.CACHE / f"picture-{name}-{h.hexdigest()[:10]}"
 
 
