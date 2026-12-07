@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [windows-support]
+    paths-ignore: ["**/*.md", "docs/**"]   # text-only changes need no new run
 
 jobs:
   windows:

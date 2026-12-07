@@ -167,7 +167,7 @@ flowchart LR
   listening to it with Whisper and by contact sheets of the slides and the face.
 
 Building a 5-minute lecture takes about 3 minutes on an M5 (about twice that on an M1) and about
-12 minutes on a 4-core Windows PC; the skill tells you the figure for your computer.
+12–15 minutes on a 4-core Windows PC; the skill tells you the figure for your computer.
 
 ## Where things are
 

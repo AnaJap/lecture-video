@@ -127,7 +127,7 @@ clip to check before it presents anything.
   (longer with research or new notebooks), plus the user's review.
 - Building: `python3 scripts/build.py <lecture.json> --estimate` once a lecture exists; before
   that, about 3 minutes per 5-minute lecture on an M5 (`setup.py check` prints this computer's
-  figure; M1 machines take about twice as long, a 4-core Windows PC about 12 minutes). Lectures
+  figure; M1 machines take about twice as long, a 4-core Windows PC 12–15 minutes). Lectures
   build one after another.
 Give one total ("6 lectures: about 1.5 hours, most of it hands-off") and say you will report
 progress after each lecture.

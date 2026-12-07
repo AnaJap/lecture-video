@@ -98,9 +98,9 @@ Per lecture, next to `lecture.json`: `build/slides` (HTML and PNG per slide stat
   about 20 s per 5 minutes
 - check: about 30 s
 - in all: a 5-minute lecture in about 3 minutes; `build.py <lecture.json> --estimate` gives the figure
-- measured on GitHub's Windows test computer (4 cores, 16 GB; speed factor about 4.3): install
-  1.5–2 minutes on its fast network; a 4-minute lecture (52 sentences) in 10 minutes: slides 61 s,
-  voice 112 s, video 340 s, check 75 s
+- measured on GitHub's Windows test computers (4 cores, 16 GB; speed factor 4.3–5): install
+  1.5–2 minutes on their fast network; a 4-minute lecture (52 sentences) in 10–12 minutes (slides
+  about 1 min, voice 2–3 min, video 6–7 min, check 1.5 min), estimated beforehand at 11–13 minutes
 
 ## Problems seen before
 
