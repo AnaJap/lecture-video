@@ -10,6 +10,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import theme  # noqa: E402  (standard library only too)
+
 EMOS = ("neutral", "happy", "excited", "curious", "serious", "surprised")
 SLIDE_TYPES = ("title", "content", "section", "resources")
 BLOCK_TYPES = ("code", "output", "table", "bullets", "note", "image", "row")
@@ -147,6 +150,10 @@ def validate(lec):
                 warnings.append(f"slide '{sid}': long beat ({len(txt.split())} words), split it into two sentences: {txt[:50]}...")
             if re.search(r"[`_#|<>{}]|\w\(\)|\b[a-z]+_[a-z]+\b", txt):
                 warnings.append(f"slide '{sid}': beat looks like code, write it the way it is spoken: {txt[:60]}")
+    try:
+        theme.parse(lec.get("theme"))
+    except ValueError as e:
+        errors.append(str(e))
     if slides and slides[-1].get("type") != "resources" and not lec.get("sample"):
         errors.append("the last slide must be the resources slide (materials, docs, where to ask questions)")
     if slides and slides[0].get("type") != "title":

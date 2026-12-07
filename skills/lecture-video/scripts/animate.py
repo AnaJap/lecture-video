@@ -13,7 +13,7 @@ import engine
 RHUBARB = engine.RHUBARB
 FPS = 25
 SIZE = 560                     # presenter video, square px, in the bottom-right corner of the slides
-BACKDROP = (0xEA, 0xF1, 0xDD)  # BGR of #DDF1EA, a soft mint circle behind the presenter
+BACKDROP = (0xEA, 0xF1, 0xDD)  # BGR of #DDF1EA, a soft mint circle behind the presenter (the default theme's)
 
 
 # ---------- lip-sync cues ----------
@@ -48,9 +48,10 @@ def over(top, bottom):
     return top + bottom * (1.0 - top[..., 3:4])
 
 
-def backdrop():
+def backdrop(bgr=None):
+    """The circle behind the presenter, in the theme's colour (theme.backdrop_bgr), by default mint."""
     big = np.zeros((800, 800, 4), np.uint8)
-    cv2.circle(big, (400, 470), 330, (*BACKDROP, 255), -1, lineType=cv2.LINE_AA)
+    cv2.circle(big, (400, 470), 330, (*(bgr or BACKDROP), 255), -1, lineType=cv2.LINE_AA)
     im = cv2.resize(big, (SIZE, SIZE), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
     im[..., :3] *= im[..., 3:4]
     return im

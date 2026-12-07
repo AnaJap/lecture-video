@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import animate  # noqa: E402
 import lecture  # noqa: E402
+import theme  # noqa: E402
 
 SR = 48000
 LEAD_IN = 0.9
@@ -127,7 +128,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent / "picture"))
     import puppet
     puppet.make(beats, timeline, total, narration, voice_dir, presenter, rig_dir=Path(args.presenter_dir),
-                lipsync_dir=build / "lipsync" / args.voice)
+                lipsync_dir=build / "lipsync" / args.voice, backdrop=theme.backdrop_bgr(lec.get("theme")))
 
     # 6. compose
     x, y = 1920 - animate.SIZE - MARGIN_RIGHT, 1080 - animate.SIZE

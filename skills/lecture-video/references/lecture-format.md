@@ -22,6 +22,7 @@ presenter says while it is shown. `scripts/lecture.py` checks it. A complete exa
   "footer": "Source: notebooks/02_ansi_mode.ipynb · outputs from Spark 4.3.0 and 3.5.10",
   "presenter": "ana",
   "voice": "kokoro_heart",
+  "theme": "blue",
   "say": {"DataFrame": "data frame"},
   "phonemes": {"ANSI": "ˈænsi"},
   "slides": [ ... ]
@@ -30,6 +31,12 @@ presenter says while it is shown. `scripts/lecture.py` checks it. A complete exa
 - `label`: shown top left (no brand name); the slide number shows top right.
 - `footer`: small grey line at the bottom left (source notebook, versions).
 - `presenter`, `voice`: the user's choice for this lecture (see SKILL.md, Part 3).
+- `theme`: the colours of the slides and of the circle behind the presenter, the user's choice
+  (Part 3): one of `green` (the default), `teal`, `blue`, `indigo`, `violet`, `rose`,
+  `terracotta`, `graphite`, or any colour as `#RRGGBB` (a brand colour; it is darkened only as
+  much as text needs to read well), then ` dark` for a dark background (`"blue dark"`,
+  `"#1A73E8 dark"`). Use the same theme in every lecture of a series. `python3 scripts/theme.py`
+  lists the gallery's numbers.
 - `deck`: `true` to also write the slides as a PDF (`<folder>_slides.pdf`), one page per slide.
 - `say`, `phonemes`: see Pronunciation.
 

@@ -112,16 +112,19 @@ five parts with you:
 2. **Technical**: what your computer has, every part the skill needs with what is installed
    and what is missing (with sizes), the minimum requirements, and that narration is English
    only. Nothing is downloaded without your yes.
-3. **Presenter and voice**: a numbered gallery of the 15 presenters (you write a number or a
-   name), then a tour of the voices that suit that presenter (female or male) to pick from.
-   None fits? It tells you how to make your own character in Gemini (see below).
+3. **Presenter, voice and colours**: a numbered gallery of the 15 presenters (you write a number
+   or a name), then a tour of the voices that suit that presenter (female or male) to pick from,
+   then a gallery of 16 colour themes (8 colours, each light or dark) with your presenter on
+   them. You can also give your own colour, for example your company's (`#1A73E8`): the slides,
+   highlights and the circle behind the presenter all follow it. None of the presenters fits? It
+   tells you how to make your own character in Gemini (see below).
 4. **Time and a sample**: how long the whole series will take, and a 20-second sample with your
-   presenter and voice on your topic before it makes everything.
+   presenter, voice and colours on your topic before it makes everything.
 5. **The lectures**: it writes each one, builds it, checks it (slide layout, the presenter's
    face, pronunciation) and sends you the video, with progress updates along the way.
 
 You can ask for changes at any time: "say this sentence differently", "highlight the second
-row", "slower", "use George's voice", "split this slide". Rebuilds reuse everything that did not
+row", "slower", "use George's voice", "make it dark", "split this slide". Rebuilds reuse everything that did not
 change and take about a minute.
 
 ## Presenters and voices
@@ -158,7 +161,8 @@ flowchart LR
 
 - **lecture.json** describes a lecture: its slides, and the sentences ("beats") said on each,
   with what lights up while each is said and the mood. Claude writes it from your material.
-- **Slides** are HTML rendered to PNG by headless Chrome, one picture per highlight state.
+- **Slides** are HTML rendered to PNG by headless Chrome, one picture per highlight state, in the
+  lecture's colour theme.
 - **Voice**: Kokoro (82M parameters; on Apple's MLX on a Mac, on PyTorch on Windows: the same
   voices) reads each sentence; unchanged sentences are reused.
 - **Presenter**: the character picture itself is animated, with no AI video model.

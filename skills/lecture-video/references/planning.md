@@ -108,7 +108,7 @@ check them.
 ```markdown
 # <Project name>
 Topic: ... · Audience: ... · Kind: course (6 lectures, about 5 min each)
-Presenter: Maya · Voice: Bella · Format: slides + PDF deck · Questions: #channel on Slack
+Presenter: Maya · Voice: Bella · Colours: blue · Format: slides + PDF deck · Questions: #channel on Slack
 Materials: <paths or links> · Research: fill gaps (sources listed per lecture)
 
 | # | Lecture | Goal | Sources | Status | Video |

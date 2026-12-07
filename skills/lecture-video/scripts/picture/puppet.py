@@ -528,7 +528,7 @@ def frames(puppet, tr, n, post, workers=8, batch=48):
 
 
 # ---------------------------------------------------------------- lecture presenter video
-def make(beats, timeline, total, narration, voice_dir, out_path, rig_dir, lipsync_dir, seed=7):
+def make(beats, timeline, total, narration, voice_dir, out_path, rig_dir, lipsync_dir, seed=7, backdrop=None):
     """The presenter for a whole lecture: an RGBA video (PNG-in-MOV, 560 px) that assemble.py lays over the slides."""
     import animate   # noqa: E402  scripts/animate.py: lip-sync cues, the backdrop circle, the output size
     t0 = time.time()
@@ -550,7 +550,7 @@ def make(beats, timeline, total, narration, voice_dir, out_path, rig_dir, lipsyn
     tr["mouth"] = mouth_track(letters_from_cues(cues, n))
     tr["blink"] = blink_track(n, rng)
     puppet = Puppet(rig_dir)
-    bg = animate.backdrop()
+    bg = animate.backdrop(backdrop)
     S = animate.SIZE
 
     def post(fr):

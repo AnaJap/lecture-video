@@ -108,9 +108,10 @@ when nothing is missing):
 When something is missing and the user says yes, run `python3 scripts/setup.py install` in the
 background and tell the user when each part is done; finish with `setup.py check` again. Details, timings and fixes: `references/setup.md`.
 
-## Part 3. Presenter and voice
+## Part 3. Presenter, voice and colours
 
-Two questions, one after the other: the voices offered depend on who presents.
+Three questions, one after the other: the voices offered depend on who presents, and the colours
+are shown with that presenter.
 
 1. **Presenter.** Prepare the gallery and the last choice (cached; the first time a few seconds):
    ```bash
@@ -133,8 +134,18 @@ Two questions, one after the other: the voices offered depend on who presents.
    it). Gender not known: the full tour, and the usual voice, Heart, Michael, George. Offer a voice
    of the other gender only when the user asks for one. Voices are only these 9 Kokoro voices:
    don't make, clone or download other voices.
-3. Remember the answer (offered first next time) and use it in every `lecture.json`:
-   `python3 scripts/gallery.py choice <presenter> <voice>`.
+3. **Colours** of the slides and of the circle behind the presenter:
+   ```bash
+   python3 scripts/gallery.py themes <presenter>
+   ```
+   It draws the colour gallery: 16 themes, numbered (8 colours light, the same 8 dark), each as a
+   section card and a content slide with the chosen presenter. Send it with SendUserFile
+   (`display: render`) and ask in plain text: a number, or their own colour (a brand colour as
+   `#RRGGBB`; if they name a colour in words, suggest a code and check it with them), light or
+   dark. The last choice, if any, comes first; the default is 1, green. `python3 scripts/theme.py`
+   maps the numbers to names (`3` is `blue`, `11` is `blue dark`).
+4. Remember the answers (offered first next time) and use them in every `lecture.json`
+   (`presenter`, `voice`, `theme`): `python3 scripts/gallery.py choice <presenter> <voice> <theme>`.
 
 **None of them fits?** Follow `references/presenters.md`: the user makes a new character in Gemini
 (what to attach, the prompt, how the picture must look; from a real person's photo only with that
@@ -199,7 +210,8 @@ For each lecture, in the plan's order:
   picture itself (no AI model download). No code-drawn cartoon characters (they all look alike),
   no photoreal lip-sync of a real person's video, no cloned voices, no wide open-mouthed grin.
 - Characters look friendly and not nerdy: no bow ties, code logos or slogan shirts.
-- The user chooses the presenter and the voice; any presenter can use any of the 9 voices.
+- The user chooses the presenter, the voice and the colours; any presenter can use any of the 9
+  voices and any theme.
 
 ## When the user gives feedback
 
@@ -215,6 +227,7 @@ Fix the shared scripts, so every later lecture gets it too, and say so.
 | presenter's blinks, brows, head motion, moods | `Face.lid`, `brow_prep`, `emphasis`, `motion`, `MOODS` in `scripts/picture/puppet.py` |
 | a picture's eye or lip lines found wrongly | `scripts/picture/rig.py` (check `rig_debug.png`) |
 | a presenter's name, voice, description | `cast.json` in the characters folder |
+| colours | the lecture's `theme` (every lecture of the series); the ready themes in `scripts/theme.py` |
 | slide look and layout | `CSS` and the slide functions in `scripts/render_slides.py` |
 
 After a change to `scripts/picture/`, make a talking clip with `talk.py` and look at it before building.
@@ -223,7 +236,8 @@ After a change to `scripts/picture/`, make a talking clip with `talk.py` and loo
 
 - `scripts/setup.py`: device check, install, settings. `engine.py`: where everything lives.
 - `scripts/build.py`: builds a lecture (also `--sample`, `--estimate`). `lecture.py`: checks one.
-- `scripts/notebook_outline.py`: notebook to outline. `gallery.py`: presenter gallery, voice tour, last choice.
+- `scripts/notebook_outline.py`: notebook to outline. `gallery.py`: presenter gallery, voice tour,
+  colour gallery, last choice. `theme.py`: the colour themes.
 - `scripts/cast.py`: who can present. `characters/`: the cast that comes with the skill (+ `cast.json`).
 - `scripts/picture/`: the presenters (`prepare.py` once per picture, `face_points.swift`, `rig.py`,
   `puppet.py` animates, `talk.py` one test clip).

@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine  # noqa: E402
+import theme  # noqa: E402
 import lecture  # noqa: E402
 
 PY_KW = set("""import from as def return class if elif else for in while try except finally with lambda yield
@@ -68,73 +69,74 @@ def highlight(line):
 CSS = """
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; }
-body { background: #F7F6F2; color: #1F1E1B; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
+body { background: var(--bg); color: var(--text); font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
        position: relative; }
-body.tint { background: linear-gradient(135deg, #F7F6F2 0%, #EAF4EE 100%); }
+body.tint { background: linear-gradient(135deg, var(--bg) 0%, var(--tint) 100%); }
 .top { position: absolute; top: 56px; left: 96px; right: 96px; display: flex; justify-content: space-between;
-       font-size: 24px; color: #6B6A64; letter-spacing: .2px; }
-.brand { color: #0F6E56; font-weight: 600; }
+       font-size: 24px; color: var(--muted); letter-spacing: .2px; }
+.brand { color: var(--accent); font-weight: 600; }
 .main { position: absolute; top: 150px; left: 96px; width: 1240px; transform-origin: top left; }
 h1 { font-size: 64px; font-weight: 600; line-height: 1.12; margin-bottom: 28px; letter-spacing: -.5px; }
-h2 { font-size: 30px; font-weight: 500; color: #0F6E56; margin-bottom: 14px; }
-h3 { font-size: 26px; font-weight: 600; color: #6B6A64; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
-p, li { font-size: 34px; line-height: 1.45; color: #3D3C38; }
+h2 { font-size: 30px; font-weight: 500; color: var(--accent); margin-bottom: 14px; }
+h3 { font-size: 26px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+p, li { font-size: 34px; line-height: 1.45; color: var(--body); }
 p.lead { margin-bottom: 22px; }
 ul { margin-left: 36px; } li { margin-bottom: 14px; }
-code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: #ECEAE2; padding: 2px 8px; border-radius: 6px; }
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: var(--chip); padding: 2px 8px; border-radius: 6px; }
 pre { font-family: "SF Mono", Menlo, Consolas, monospace; border-radius: 14px; white-space: pre; width: max-content; min-width: 100%; }
 .row { display: flex; gap: 28px; align-items: flex-start; }
 .row > .blk { flex: 0 1 auto; }
 .row pre { min-width: 0; }
 .blk { position: relative; margin-bottom: 18px; }
-.blabel { font-size: 22px; color: #6B6A64; margin-bottom: 6px; font-weight: 500; }
+.blabel { font-size: 22px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
 .ln { display: block; margin: 0 -32px; padding: 0 32px; border-left: 6px solid transparent; }
 .code { background: #1E1E24; color: #E6E4DC; font-size: 27px; line-height: 1.5; padding: 26px 32px; }
 .code .k { color: #7FB8F0; } .code .s { color: #F0B27A; } .code .n { color: #B5E08B; } .code .f { color: #D7B7F5; }
 .code .c { color: #8C919B; font-style: italic; }
-.out { background: #FFFFFF; border: 1.5px solid #DDDBD2; color: #2C2C2A; font-size: 24px; line-height: 1.4; padding: 20px 28px; }
+.dark .code { box-shadow: 0 0 0 1.5px var(--line); }   /* a dark slide: the code block's edge */
+.out { background: var(--surface); border: 1.5px solid var(--line); color: var(--out-text); font-size: 24px; line-height: 1.4; padding: 20px 28px; }
 .out .ln { margin: 0 -28px; padding: 0 28px; }
-.out.err { border-color: #E9B7B5; background: #FDF3F2; color: #8E2A27; }
+.out.err { border-color: var(--err-line); background: var(--err-bg); color: var(--err-text); }
 table { border-collapse: collapse; font-size: 30px; width: 100%; margin-top: 10px; }
-th { text-align: left; color: #6B6A64; font-weight: 500; padding: 14px 20px; border-bottom: 2px solid #CFCDC4; }
-td { padding: 18px 20px; border-bottom: 1px solid #E2E0D8; vertical-align: top; }
+th { text-align: left; color: var(--muted); font-weight: 500; padding: 14px 20px; border-bottom: 2px solid var(--line2); }
+td { padding: 18px 20px; border-bottom: 1px solid var(--line3); vertical-align: top; }
 td.mono { background: none; padding: 18px 20px; font-size: 27px; border-radius: 0; }
-.bad { color: #9A6B10; } .err { color: #A32D2D; } .good { color: #0F6E56; }
-.tag { display: inline-block; font-size: 26px; padding: 6px 16px; border-radius: 30px; background: #E1F5EE; color: #085041; margin-bottom: 30px; }
+.bad { color: var(--bad); } .err { color: var(--err); } .good { color: var(--accent); }
+.tag { display: inline-block; font-size: 26px; padding: 6px 16px; border-radius: 30px; background: var(--accent-soft); color: var(--accent-deep); margin-bottom: 30px; }
 .big { font-size: 40px; line-height: 1.5; }
-.foot { position: absolute; left: 96px; bottom: 56px; font-size: 22px; color: #8A8880; }
+.foot { position: absolute; left: 96px; bottom: 56px; font-size: 22px; color: var(--faint); }
 
 /* section card */
-.secnum { font-size: 150px; font-weight: 700; color: #0F6E56; line-height: 1; letter-spacing: -3px; margin-bottom: 18px; }
-.goal { background: #FFFFFF; border-left: 8px solid #1D9E75; border-radius: 14px; padding: 26px 34px; margin-top: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,.04); }
-.goal .gl { font-size: 24px; color: #0F6E56; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
-.goal p { font-size: 40px; line-height: 1.4; color: #1F1E1B; }
+.secnum { font-size: 150px; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -3px; margin-bottom: 18px; }
+.goal { background: var(--surface); border-left: 8px solid var(--accent2); border-radius: 14px; padding: 26px 34px; margin-top: 8px;
+        box-shadow: 0 2px 10px var(--shadow); }
+.goal .gl { font-size: 24px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+.goal p { font-size: 40px; line-height: 1.4; color: var(--text); }
 .progress { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 46px; }
-.pill { font-size: 24px; padding: 10px 20px; border-radius: 30px; background: #ECEAE2; color: #8A8880; }
-.pill.done { background: #E1F5EE; color: #0F6E56; }
+.pill { font-size: 24px; padding: 10px 20px; border-radius: 30px; background: var(--chip); color: var(--faint); }
+.pill.done { background: var(--accent-soft); color: var(--accent); }
 .pill.done::before { content: "\\2713  "; }
-.pill.now { background: #0F6E56; color: #FFFFFF; font-weight: 600; }
+.pill.now { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 /* resources */
 .res ul { list-style: none; margin-left: 0; }
 .res li { font-size: 30px; margin-bottom: 10px; padding: 6px 14px; margin-left: -14px; border-radius: 10px; }
 .res .path { font-size: 27px; }
-.res .what { color: #6B6A64; }
-.res .url { display: block; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 22px; color: #0F6E56; }
-.slack { display: flex; gap: 26px; align-items: center; background: #FFFFFF; border: 1.5px solid #DDDBD2;
+.res .what { color: var(--muted); }
+.res .url { display: block; font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 22px; color: var(--accent); }
+.slack { display: flex; gap: 26px; align-items: center; background: var(--surface); border: 1.5px solid var(--line);
          border-radius: 16px; padding: 24px 30px; margin-top: 16px; }
 .slack .hash { flex: none; width: 76px; height: 76px; border-radius: 18px; background: #4A154B; color: #FFFFFF;
                font-size: 50px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .slack p { font-size: 30px; line-height: 1.4; }
-.slack .chan { font-family: "SF Mono", Menlo, Consolas, monospace; font-weight: 600; color: #4A154B; }
-.slack .hash.ask { background: #0F6E56; }
+.slack .chan { font-family: "SF Mono", Menlo, Consolas, monospace; font-weight: 600; color: var(--slack); }
+.slack .hash.ask { background: var(--accent); color: var(--on-accent); }
 
 /* pictures */
 .fig { text-align: left; }
-.fig img { display: block; max-width: 100%; max-height: 640px; border-radius: 14px; border: 1.5px solid #DDDBD2; background: #fff; }
-.fig figcaption { font-size: 24px; color: #6B6A64; margin-top: 10px; }
-.fig.on img { border-color: #F2B705; box-shadow: 0 0 0 6px #FFF4CC; }
+.fig img { display: block; max-width: 100%; max-height: 640px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; }
+.fig figcaption { font-size: 24px; color: var(--muted); margin-top: 10px; }
+.fig.on img { border-color: var(--hl); box-shadow: 0 0 0 6px var(--hl-fill); }
 
 /* highlight states */
 /* Dim with opacity, not an overlay box: a code line wider than the slide makes its <pre> overflow
@@ -143,16 +145,16 @@ td.mono { background: none; padding: 18px 20px; font-size: 27px; border-radius: 
 .tint.focus .blk:not(.on) { opacity: .28; }
 .has-hl tr.trow:not(.hl), .has-hl li:not(.hl) { opacity: .32; }
 .has-hl .ln:not(.hl) { opacity: .42; }
-.code .ln.hl { background: rgba(255, 214, 102, .16); border-left-color: #FFD666; opacity: 1; }
-.out .ln.hl { background: #FFF1BF; border-left-color: #F2B705; }
-.out.err .ln.hl { background: #FBE0C0; border-left-color: #F2B705; }
-tr.trow.hl td { background: #FFF4CC; }
-tr.trow.hl td:first-child { box-shadow: inset 6px 0 0 #F2B705; }
-li.hl { background: #FFF4CC; border-radius: 10px; box-shadow: -14px 0 0 #FFF4CC, -20px 0 0 #F2B705; }
-.res li.hl { box-shadow: inset 6px 0 0 #F2B705; }
-.note.on p, .slack.on { background: #FFF4CC; }
-.note.on p { border-radius: 10px; padding: 8px 16px; margin-left: -16px; box-shadow: inset 6px 0 0 #F2B705; }
-.slack.on { border-color: #F2B705; box-shadow: inset 6px 0 0 #F2B705; }
+.code .ln.hl { background: var(--hl-code); border-left-color: var(--hl-code-bar); opacity: 1; }
+.out .ln.hl { background: var(--hl-out); border-left-color: var(--hl); }
+.out.err .ln.hl { background: var(--hl-err); border-left-color: var(--hl); }
+tr.trow.hl td { background: var(--hl-fill); }
+tr.trow.hl td:first-child { box-shadow: inset 6px 0 0 var(--hl); }
+li.hl { background: var(--hl-fill); border-radius: 10px; box-shadow: -14px 0 0 var(--hl-fill), -20px 0 0 var(--hl); }
+.res li.hl { box-shadow: inset 6px 0 0 var(--hl); }
+.note.on p, .slack.on { background: var(--hl-fill); }
+.note.on p { border-radius: 10px; padding: 8px 16px; margin-left: -16px; box-shadow: inset 6px 0 0 var(--hl); }
+.slack.on { border-color: var(--hl); box-shadow: inset 6px 0 0 var(--hl); }
 """
 
 FIT = """<script>
@@ -281,9 +283,10 @@ def page(lec, s, show):
     refs = lecture.parse_show(show)
     slides = lec["slides"]
     idx = next(i for i, x in enumerate(slides) if x["id"] == s["id"]) + 1
-    body_cls = " ".join(filter(None, ["focus" if refs else "", "tint" if s["type"] in ("title", "section") else ""]))
+    body_cls = " ".join(filter(None, ["focus" if refs else "", "tint" if s["type"] in ("title", "section") else "",
+                                      "dark" if theme.parse(lec.get("theme"))[1] else ""]))
     foot = f'<div class="foot">{md(lec["footer"])}</div>' if lec.get("footer") else ""
-    return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body class="{body_cls}">'
+    return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{theme.css(lec.get("theme"))}{CSS}</style></head><body class="{body_cls}">'
             f'<div class="top"><span class="brand">{md(lec.get("label", ""))}</span>'
             f'<span>{idx} / {lec.get("slide_total", len(slides))}</span></div>{KINDS[s["type"]](s, refs, lec)}{foot}{FIT}</body></html>')
 
