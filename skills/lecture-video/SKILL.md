@@ -1,0 +1,195 @@
+---
+name: lecture-video
+description: Plan and make narrated lecture videos on any topic — a course or lecture series, a single explainer, an onboarding walkthrough, a "what's new" update or a code walkthrough — from a syllabus, notes, slides, docs, research or Jupyter notebooks. Each video has clean 1080p slides with highlights that follow the narration, section breaks with goals, a closing slide with materials and where to ask questions, English captions, and a lip-synced 3D animated-film style presenter (Maya, Kenji, Keti and others, or a new character from a picture) speaking in a chosen voice; slides can also come out as a PDF deck and lectures as Jupyter notebooks. Everything runs locally on a Mac with Apple silicon. Use this whenever the user wants a lecture, lesson, course, training, tutorial, explainer or walkthrough video, a video "presented by" an avatar or character, a narrated version of a notebook or slide deck, wants to remake, re-voice, re-cast or tweak such a video, or add a new presenter from a picture, even if they only say "make the video for notebook 3", "do lecture 5 next", "turn my syllabus into videos" or "I saved priya.png".
+---
+
+# Lecture videos
+
+A lecture video is a 1080p video: slides on the left show the content (text, tables, code and its
+output, pictures), and a presenter in the bottom-right corner talks with lip-sync, blinks, raises
+the brows on emphasised words and glances at the slide while the part being talked about lights up.
+Section cards between parts state each part's goal; the last slide lists materials, docs and where
+to ask questions. Captions (`.srt`) come with every video, and a PDF of the slides on request.
+
+Narration is **English only** (Kokoro voices). Everything runs locally and free on a Mac with Apple
+silicon: Kokoro for the voice, Rhubarb for lip-sync, Apple Vision for finding faces, headless
+Chrome for drawing slides, FFmpeg for video, Whisper tiny to check pronunciation.
+
+All commands below run from this skill's folder (the "Base directory" shown when the skill loads).
+`python3 scripts/engine.py` shows where everything lives.
+
+**Work through the parts in order, as a conversation.** Don't jump to building: first agree on the
+content, then the setup, then the look, then a sample. Ask a few questions at a time with
+AskUserQuestion (it allows 4 options per question; "Other" lets the user type anything), and give
+each question a recommended first option. Keep `plan.md` in the project folder up to date: it is
+the shared record of what was decided and what is done.
+
+## Part 1. Content: what the videos are about
+
+Read `references/planning.md` first; it has the questions with good options, the kinds of video
+that fit this style, and the `plan.md` template. In short, find out:
+
+1. **Topic and audience**: what the videos teach, for whom, what viewers know already.
+2. **Kind of video**: a course or lecture series is the default, but it may be something else
+   (one explainer, onboarding, a how-to walkthrough, a release update, a talk recap). Suggest the
+   kinds from `planning.md` that fit what they describe; all of them use the same video style.
+3. **Syllabus and materials**: ask for a syllabus or outline and any existing materials (slides,
+   notes, docs, notebooks, recordings' transcripts), and **where they are stored** (folder paths,
+   links). Read them before planning.
+4. **Research**: offer the choice: use the materials as they are, fill gaps and check facts with
+   web research, or research the topic from scratch (materials as a starting point). Facts from
+   research get their sources on the closing slide.
+5. **Format**: what the lectures are built as: Jupyter notebooks (best for code and data topics:
+   viewers run the same code), slides (any topic; also a PDF deck for viewers), or both.
+6. **How many and how long**: number of lectures and minutes each (4–7 minutes each works well;
+   suggest a split from the syllabus).
+7. **Where viewers ask questions**: a Slack channel, an email address, a forum, or nothing.
+8. **Where to create the project**: offer `~/Desktop/Lecture Videos/<Project name>` first (the
+   default, `engine.WORKSPACE`), or a folder they choose. Create it and write `plan.md` there.
+   If they choose another place for all their projects, remember it:
+   `python3 scripts/setup.py config --workspace "<folder>"`.
+
+Then write `plan.md` (lectures with titles, goals, sources and length) and ask the user to confirm
+or change it before Part 3 work goes into the lectures.
+
+The skill knows code and data topics well (Python, SQL, Spark, data engineering):
+`references/example-lecture.json` is a complete, approved lecture on Spark's ANSI mode. Use the
+same care for any other subject.
+
+## Part 2. Technical: what it needs, and what to expect
+
+Run `python3 scripts/setup.py check` and tell the user, in plain words:
+- **English only**: the narration and captions are English (Kokoro has no other voices installed).
+  Slides can show any text, but the presenter speaks English.
+- **This Mac**: what it is, whether it meets the minimum, and how fast it will build.
+  Minimum: Mac with Apple silicon (M1 or later), macOS 14+, 8 GB memory (16 GB recommended),
+  8 GB free disk (the engine takes 2.7 GB; each lecture needs about 1 GB while it builds).
+  An Intel Mac, Windows or Linux cannot run it (the voice model needs Apple silicon).
+- **What has to be installed**: the tools the check lists as missing. Some the user installs
+  in Terminal because they ask for the password (Apple's command line tools, Rosetta, Homebrew);
+  the rest `setup.py install` downloads: two Python environments, the Kokoro voice model, Whisper
+  tiny, Rhubarb Lip Sync and FFmpeg, about 2.7 GB, 10–20 minutes. Name each with its size
+  (the check prints them) and **ask for a clear yes before installing**.
+
+Then run `python3 scripts/setup.py install` in the background and tell the user when each part
+is done; finish with `setup.py check` again. Details, timings and fixes: `references/setup.md`.
+
+## Part 3. Presenter and voice
+
+1. Prepare the chooser (cached; the first time about half a minute):
+   ```bash
+   python3 scripts/gallery.py presenters
+   python3 scripts/gallery.py voices
+   python3 scripts/gallery.py choice
+   ```
+   The first prints the gallery picture (all presenters, numbered), the second the voice tour
+   (every voice introduces itself, female voices first), the third the last choice, if any.
+2. Send both files with SendUserFile (gallery with `display: render`), in one call.
+3. Ask with AskUserQuestion, both questions in one call (say that "Other" takes any name from the
+   gallery or the tour, or "a new character"):
+   - Presenter: the last choice first (if there is one), then the next ones in gallery order
+     (`cast.py` order: Ana, Mariami, Zakaria, Keti, ...), four options in all.
+   - Voice: "Its usual voice" first (shown in the gallery), then Heart (female, American),
+     Michael (male, American), George (male, British), or Bella / Fenrir when one of these is the
+     usual voice already. Voices are only these 9 Kokoro voices: don't make, clone or download
+     other voices.
+4. Remember the answer (offered first next time) and use it in every `lecture.json`:
+   `python3 scripts/gallery.py choice <presenter> <voice>`.
+
+**None of them fits?** Follow `references/presenters.md`: the user makes a new character in Gemini
+(what to attach, the prompt, how the picture must look; from a real person's photo only with that
+person's consent), saves it in their characters folder (`engine.CHARACTERS`, by default
+`~/Desktop/Lecture Videos/characters/<name>.png`), and you prepare it and make a short talking
+clip to check before it presents anything.
+
+## Part 4. Time, progress and a 20-second sample
+
+**Tell the user how long it will take** before production, from the plan:
+- Setup (first time only): 10–20 minutes of downloads.
+- Writing: about 5–10 minutes per lecture for you to draft from materials or a notebook
+  (longer with research or new notebooks), plus the user's review.
+- Building: `python3 scripts/build.py <lecture.json> --estimate` once a lecture exists; before
+  that, about 3 minutes per 5-minute lecture on an M5 (`setup.py check` prints this Mac's figure;
+  M1 machines take about twice as long). Lectures build one after another.
+Give one total ("6 lectures: about 1.5 hours, most of it hands-off") and say you will report
+progress after each lecture.
+
+**Offer a 20-second sample first** (recommended): it shows the presenter, voice and slide style
+on their topic before the whole series is made. Write `sample/lecture.json` in the project from
+`references/sample-lecture.json` (a title slide and one content slide about their topic,
+`"sample": true`), build it, and send the video. For an existing lecture,
+`build.py <lecture.json> --sample` builds its first 20 seconds.
+
+## Part 5. Make the lectures
+
+For each lecture, in the plan's order:
+
+1. **Write** `lectures/<NN_short_name>/lecture.json`. Read `references/lecture-format.md` (format and
+   narration rules) and use `references/example-lecture.json` as the model.
+   - From a notebook: `python3 scripts/notebook_outline.py <notebook.ipynb>` prints headings, cells,
+     saved outputs and links. Narration must describe real outputs: if cells have no saved output,
+     run the notebook (`jupyter nbconvert --to notebook --execute --inplace`) or ask the user to,
+     rather than inventing them.
+   - From slides, notes or research: one content slide per idea, with bullets, tables, notes,
+     code or pictures (`image` blocks, copied into the lecture folder).
+   - The usual shape: title slide (greeting, topic, why it matters) → overview → for each part a
+     section card (its first beat names the part, the second states its goal) and one or two
+     content slides → summary → resources slide (always last: materials, docs, where to ask).
+2. **Check** it: `python3 scripts/lecture.py <lecture.json>` (fix errors; warnings point at beats
+   that look like code or are too long).
+3. **Build** it in the background: `python3 scripts/build.py <lecture.json>` (add `"deck": true`
+   to the lecture for a PDF of the slides). Lines starting with `==` are progress (`[3/6] voice
+   done in 20s, about 2 min left`): pass them on to the user briefly, not every line.
+4. **Check the result**: read `build/check/report.txt`, then look at `build/check/slides_sheet.jpg`
+   (text running into the presenter's corner, highlights on the wrong line, content shrunk too
+   small: split the slide) and `build/check/presenter_sheet.jpg` (a dark mouth inside with teeth at
+   the top, a face like the picture: no smears). For pronunciation, see the format guide.
+5. **Deliver** with SendUserFile (`display: render`): length, presenter, voice, where the `.mp4`,
+   `.srt` and PDF are, and anything the check found that you could not fix.
+6. **Update `plan.md`** (status, length, file) and tell the user where the series stands
+   ("2 of 6 done, about 25 minutes to go").
+
+## Design rules (keep them unless the user asks otherwise)
+
+- English narration only, a calm pace (speed 0.9) with real pauses, section breaks with a goal,
+  and a resources slide at the end.
+- No brand or product name in the videos: the top bar shows only the lecture's label.
+- Presenters are 3D animated-film style character pictures, animated by bending and painting the
+  picture itself (no AI model download). No code-drawn cartoon characters (they all look alike),
+  no photoreal lip-sync of a real person's video, no cloned voices, no wide open-mouthed grin.
+- Characters look friendly and not nerdy: no bow ties, code logos or slogan shirts.
+- The user chooses the presenter and the voice; any presenter can use any of the 9 voices.
+
+## When the user gives feedback
+
+Fix the shared scripts, so every later lecture gets it too, and say so.
+
+| Feedback about | Change |
+|---|---|
+| a sentence, what is highlighted, mood | that beat in `lecture.json` |
+| pronunciation | `say` / `phonemes` in `lecture.json` |
+| pauses, breaks, pace between sentences | constants at the top of `scripts/assemble.py`, or a beat's `pause` |
+| speaking speed, available voices | `VOICES` in `scripts/make_voice.py` |
+| presenter's mouth, teeth, tongue | `SHAPES` and `paint_mouth` in `scripts/picture/puppet.py` |
+| presenter's blinks, brows, head motion, moods | `Face.lid`, `brow_prep`, `emphasis`, `motion`, `MOODS` in `scripts/picture/puppet.py` |
+| a picture's eye or lip lines found wrongly | `scripts/picture/rig.py` (check `rig_debug.png`) |
+| a presenter's name, voice, description | `cast.json` in the characters folder |
+| slide look and layout | `CSS` and the slide functions in `scripts/render_slides.py` |
+
+After a change to `scripts/picture/`, make a talking clip with `talk.py` and look at it before building.
+
+## Files
+
+- `scripts/setup.py`: device check, install, settings. `engine.py`: where everything lives.
+- `scripts/build.py`: builds a lecture (also `--sample`, `--estimate`). `lecture.py`: checks one.
+- `scripts/notebook_outline.py`: notebook to outline. `gallery.py`: presenter gallery, voice tour, last choice.
+- `scripts/cast.py`: who can present. `characters/`: the cast that comes with the skill (+ `cast.json`).
+- `scripts/picture/`: the presenters (`prepare.py` once per picture, `face_points.swift`, `rig.py`,
+  `puppet.py` animates, `talk.py` one test clip).
+- `scripts/render_slides.py`, `make_voice.py`, `assemble.py`, `check.py`: the build steps;
+  `animate.py`: lip-sync cues and the backdrop circle.
+- `references/planning.md`: Part 1 questions, kinds of video, formats, `plan.md`.
+- `references/setup.md`: requirements, what is installed where, timings, fixes.
+- `references/presenters.md`: the cast, voices, and making a new character with Gemini.
+- `references/lecture-format.md`: the lecture.json format and how to write the narration.
+- `references/example-lecture.json`: a complete lecture. `references/sample-lecture.json`: a 20-second sample.

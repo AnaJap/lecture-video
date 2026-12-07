@@ -1,0 +1,404 @@
+{
+ "title": "ANSI SQL mode is on by default",
+ "label": "Spark 4 · Lecture 2",
+ "footer": "Source: notebooks/02_ansi_mode.ipynb · outputs from Spark 4.3.0 and 3.5.10",
+ "presenter": "ana",
+ "voice": "kokoro_heart",
+ "say": {},
+ "phonemes": {
+  "ANSI": "ˈænsi"
+ },
+ "slides": [
+  {
+   "id": "title",
+   "type": "title",
+   "tag": "Spark 4 · new default",
+   "title": "ANSI SQL mode\nis on by default",
+   "subtitle": "Invalid data now raises an **error**\ninstead of a quiet NULL or a wrong number.",
+   "beats": [
+    {
+     "text": "Hi everyone, and welcome back!",
+     "emo": "happy"
+    },
+    {
+     "text": "Today's topic is a big one: ANSI mode, which Spark 4 now turns on by default.",
+     "emo": "excited"
+    },
+    {
+     "text": "So, what does that actually change?",
+     "emo": "curious",
+     "pause": 0.8
+    },
+    {
+     "text": "When a query hits bad data, Spark no longer hands you a quiet null, or a wrong number."
+    },
+    {
+     "text": "Instead, you get a clear error, right away.",
+     "emo": "excited"
+    }
+   ]
+  },
+  {
+   "id": "changed",
+   "type": "content",
+   "heading": "What changed",
+   "blocks": [
+    {
+     "id": "cases",
+     "type": "table",
+     "header": [
+      "Expression",
+      "Spark 3 (default)",
+      "Spark 4 (default)"
+     ],
+     "cols": [
+      "mono",
+      "mono bad",
+      "mono err"
+     ],
+     "rows": [
+      [
+       "CAST('12a' AS INT)",
+       "NULL",
+       "CAST_INVALID_INPUT"
+      ],
+      [
+       "10 / 0",
+       "NULL",
+       "DIVIDE_BY_ZERO"
+      ],
+      [
+       "2147483647 + 1",
+       "-2147483648",
+       "ARITHMETIC_OVERFLOW"
+      ],
+      [
+       "element_at(array(1,2,3), 5)",
+       "NULL",
+       "INVALID_ARRAY_INDEX…"
+      ]
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "text": "Let's look at four common cases in this table.",
+     "emo": "happy"
+    },
+    {
+     "text": "First: casting the text one, two, a, to an integer.",
+     "show": "cases:1"
+    },
+    {
+     "text": "Spark 3 quietly returned null. Spark 4 stops with cast invalid input.",
+     "show": "cases:1",
+     "emo": "serious"
+    },
+    {
+     "text": "Next, ten divided by zero. That used to be null, too. Now, it's a divide by zero error.",
+     "show": "cases:2"
+    },
+    {
+     "text": "Then, adding one to the largest integer.",
+     "show": "cases:3",
+     "emo": "curious"
+    },
+    {
+     "text": "Spark 3 wrapped it around to a huge negative number! Spark 4 calls it an arithmetic overflow.",
+     "show": "cases:3",
+     "emo": "surprised"
+    },
+    {
+     "text": "And asking for the fifth element of a three element array now fails with an invalid array index error.",
+     "show": "cases:4"
+    }
+   ]
+  },
+  {
+   "id": "s1_1",
+   "type": "section",
+   "number": "1.1",
+   "short": "Fail loudly",
+   "title": "Invalid operations now fail loudly",
+   "goal": "See which everyday mistakes now stop a query, and how each error message points you to the fix.",
+   "beats": [
+    {
+     "text": "Part one point one: invalid operations now fail loudly.",
+     "emo": "happy"
+    },
+    {
+     "text": "The goal here: see which everyday mistakes now stop your query, and how each error tells you the fix."
+    }
+   ]
+  },
+  {
+   "id": "errors",
+   "type": "content",
+   "kicker": "1.1 Invalid operations now fail loudly",
+   "blocks": [
+    {
+     "id": "run",
+     "type": "code",
+     "text": "run(\"SELECT CAST('12a' AS INT) AS bad_cast\")\nrun(\"SELECT 10 / 0 AS div_by_zero\")\nrun(\"SELECT 2147483647 + 1 AS int_overflow\")"
+    },
+    {
+     "id": "errs",
+     "type": "output",
+     "style": "err",
+     "text": "ERROR [CAST_INVALID_INPUT]   … Use `try_cast` to tolerate malformed input\nERROR [DIVIDE_BY_ZERO]       … Use `try_divide` to tolerate divisor being 0\nERROR [ARITHMETIC_OVERFLOW]  … Use 'try_add' to tolerate overflow"
+    },
+    {
+     "id": "df",
+     "type": "note",
+     "text": "DataFrame API too: casting `\"three\"` to `int` → `CAST_INVALID_INPUT`"
+    }
+   ],
+   "beats": [
+    {
+     "text": "Now, let's run these in a notebook on Spark 4.3.",
+     "emo": "happy"
+    },
+    {
+     "text": "The first line casts one, two, a, to an integer, and it fails with cast invalid input.",
+     "show": "run:1, errs:1"
+    },
+    {
+     "text": "And look, the message even suggests the fix: try cast!",
+     "show": "run:1, errs:1",
+     "emo": "excited"
+    },
+    {
+     "text": "The second line divides ten by zero. This time, the error points you to try divide.",
+     "show": "run:2, errs:2"
+    },
+    {
+     "text": "The third line adds one to the largest integer, and the message suggests try add.",
+     "show": "run:3, errs:3"
+    },
+    {
+     "text": "The DataFrame API follows the same rules. Casting the string three to an integer fails too, as soon as the action runs.",
+     "show": "df",
+     "emo": "serious"
+    }
+   ]
+  },
+  {
+   "id": "s1_2",
+   "type": "section",
+   "number": "1.2",
+   "short": "try functions",
+   "title": "When you want NULL, say so",
+   "goal": "Learn the try functions: they give you NULL on purpose, instead of an error.",
+   "beats": [
+    {
+     "text": "Part one point two: when you want null, say so.",
+     "emo": "happy"
+    },
+    {
+     "text": "The goal: learn the try functions, which give you null on purpose, instead of an error."
+    }
+   ]
+  },
+  {
+   "id": "try",
+   "type": "content",
+   "kicker": "1.2 When you want NULL, say so: try_* functions",
+   "blocks": [
+    {
+     "id": "q",
+     "type": "code",
+     "text": "SELECT try_cast('12a' AS INT),  try_divide(10, 0),\n       try_add(2147483647, 1),  try_element_at(array(1, 2, 3), 5)"
+    },
+    {
+     "id": "qo",
+     "type": "output",
+     "text": "+--------+----------+-------+--------------+\n|try_cast|try_divide|try_add|try_element_at|\n+--------+----------+-------+--------------+\n|NULL    |NULL      |NULL   |NULL          |\n+--------+----------+-------+--------------+"
+    },
+    {
+     "type": "row",
+     "blocks": [
+      {
+       "id": "m",
+       "type": "code",
+       "text": "try_cast(qty AS INT)"
+      },
+      {
+       "id": "mo",
+       "type": "output",
+       "text": "|  qty|qty_int|\n|    1|      1|\n|    2|      2|\n|three|   NULL|"
+      }
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "text": "So, what if null is exactly what you want?",
+     "emo": "curious",
+     "pause": 0.8
+    },
+    {
+     "text": "Easy! Just say so, with the try functions.",
+     "emo": "happy"
+    },
+    {
+     "text": "This query calls try cast, try divide, try add, and try element at, on the same bad inputs.",
+     "show": "q"
+    },
+    {
+     "text": "And instead of errors, all four come back as null.",
+     "show": "qo:4",
+     "emo": "happy"
+    },
+    {
+     "text": "Here's a more realistic case: a quantity column with one messy value.",
+     "show": "m"
+    },
+    {
+     "text": "Try cast converts one and two just fine, and three becomes null, on purpose this time.",
+     "show": "mo:4",
+     "emo": "happy"
+    }
+   ]
+  },
+  {
+   "id": "s1_3",
+   "type": "section",
+   "number": "1.3",
+   "short": "Migration switch",
+   "title": "Need the old behaviour for a migration?",
+   "goal": "Know the switch that brings back Spark 3 results, and why it should stay temporary.",
+   "beats": [
+    {
+     "text": "Part one point three: the old behaviour, for migrations.",
+     "emo": "happy"
+    },
+    {
+     "text": "The goal: know the switch that brings back Spark 3 results, and why it should stay temporary."
+    }
+   ]
+  },
+  {
+   "id": "migration",
+   "type": "content",
+   "kicker": "1.3 Need the old behaviour for a migration?",
+   "blocks": [
+    {
+     "id": "conf",
+     "type": "code",
+     "text": "spark.conf.set(\"spark.sql.ansi.enabled\", \"false\")\nrun(\"SELECT CAST('12a' AS INT), 10 / 0, 2147483647 + 1\")"
+    },
+    {
+     "id": "res",
+     "type": "output",
+     "text": "+--------+-----------+------------+\n|bad_cast|div_by_zero|int_overflow|\n+--------+-----------+------------+\n|NULL    |NULL       |-2147483648 |\n+--------+-----------+------------+"
+    },
+    {
+     "id": "note",
+     "type": "note",
+     "text": "A temporary bridge while you fix queries, not a long-term setting."
+    }
+   ],
+   "beats": [
+    {
+     "text": "Migrating an older project, and not ready for all these errors yet?",
+     "emo": "curious",
+     "pause": 0.8
+    },
+    {
+     "text": "You can set spark dot S Q L dot ANSI dot enabled to false, for your session.",
+     "show": "conf:1"
+    },
+    {
+     "text": "Run the same query again, and you get the Spark 3 results back: null, null, and that negative number.",
+     "show": "conf:2, res:4"
+    },
+    {
+     "text": "Just remember: this is a temporary bridge while you fix your queries, not a long-term setting.",
+     "show": "note",
+     "emo": "serious"
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "type": "content",
+   "heading": "Summary",
+   "blocks": [
+    {
+     "id": "sum",
+     "type": "bullets",
+     "items": [
+      "Spark 4 raises errors on invalid data: `CAST_INVALID_INPUT`, `DIVIDE_BY_ZERO`, `ARITHMETIC_OVERFLOW`",
+      "`try_*` functions return NULL when you choose it",
+      "`spark.sql.ansi.enabled=false` restores Spark 3 results during an upgrade"
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "text": "So, let's sum up!",
+     "emo": "happy"
+    },
+    {
+     "text": "Spark 4 raises errors on invalid data, like cast invalid input, divide by zero, and arithmetic overflow.",
+     "show": "sum:1"
+    },
+    {
+     "text": "The try functions give you null, when you choose it.",
+     "show": "sum:2",
+     "emo": "happy"
+    },
+    {
+     "text": "And turning ANSI mode off brings back the Spark 3 results while you upgrade.",
+     "show": "sum:3"
+    }
+   ]
+  },
+  {
+   "id": "resources",
+   "type": "resources",
+   "title": "Keep exploring",
+   "notebooks": [
+    {
+     "path": "notebooks/02_ansi_mode.ipynb",
+     "note": "every example from this lecture, Spark 4 and Spark 3 side by side"
+    },
+    {
+     "path": "notebooks/11_more_batch_features.ipynb",
+     "note": "more new SQL features in Spark 4"
+    }
+   ],
+   "links": [
+    {
+     "title": "ANSI compliance (Spark docs)",
+     "url": "https://spark.apache.org/docs/4.3.0/sql-ref-ansi-compliance.html"
+    },
+    {
+     "title": "SQL migration guide, 3.5 → 4.0 (Spark docs)",
+     "url": "https://spark.apache.org/docs/4.3.0/sql-migration-guide.html"
+    }
+   ],
+   "slack": "#data_engineering_guild",
+   "beats": [
+    {
+     "text": "Want to try it yourself? Open the ANSI mode notebook in the Spark 4 lab, and run every cell.",
+     "show": "notebooks:1",
+     "emo": "happy"
+    },
+    {
+     "text": "For the details, the Spark docs have a page on ANSI compliance, and a migration guide that lists every change from 3.5 to 4.0.",
+     "show": "links"
+    },
+    {
+     "text": "Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts, or the wider community, in the data engineering guild channel on Slack.",
+     "show": "slack"
+    },
+    {
+     "text": "Thanks for watching, and happy querying!",
+     "emo": "happy"
+    }
+   ],
+   "slack_text": "Questions, or something to discuss with colleagues? Reach out to the guild's subject matter experts or the wider community in {channel} on Slack."
+  }
+ ]
+}

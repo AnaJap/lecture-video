@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+# lecture builds made while testing inside the repository
+build/
+*.mp4
+*.srt
+lecture.sample.json

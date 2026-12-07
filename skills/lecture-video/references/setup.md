@@ -1,0 +1,95 @@
+# Setup: requirements, what is installed where, fixes (Part 2)
+
+`python3 scripts/setup.py check` reports this Mac against the requirements, the tools it has, and
+the engine parts that are missing with their sizes. `setup.py install` downloads the engine parts
+(ask the user first); `setup.py install --dry-run` prints its commands without running them.
+
+## Requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| Computer | Mac with Apple silicon (M1 or later) | M3 or later |
+| macOS | 14 (Sonoma) | the latest |
+| Memory | 8 GB | 16 GB |
+| Free disk | 8 GB | 15 GB or more for a long series |
+| Network | for the one-time install (about 2.7 GB) | |
+
+Not supported: Intel Macs, Windows, Linux (the Kokoro voice runs on Apple's MLX, which needs
+Apple silicon; the face finder uses Apple Vision). Narration is English only.
+
+## What gets installed
+
+Tools on the Mac (the user installs these; `check` prints the commands):
+
+| Tool | Why | How |
+|---|---|---|
+| Apple command line tools (`swiftc`) | compiles the face finder (Apple Vision) | `xcode-select --install` (a window opens; 1–2 GB) |
+| Rosetta 2 | Rhubarb is an Intel program | `softwareupdate --install-rosetta --agree-to-license` (password) |
+| Homebrew | installs FFmpeg | https://brew.sh |
+| FFmpeg | audio and video | `brew install ffmpeg` (`setup.py install` does it when Homebrew is there) |
+| Chrome, Chromium, Edge or Brave | draws slides headless | from the browser's website |
+| uv (or Python 3.11/3.12) | makes the Python environments | `brew install uv` |
+
+The engine (`setup.py install`, into `engine.HOME`, by default
+`~/Library/Application Support/lecture-video/engine`):
+
+| Part | Size | Used by |
+|---|---|---|
+| `.venv-voice`: Python 3.12, mlx-audio, misaki, spaCy + en_core_web_sm (versions in `setup/requirements-voice.txt`) | ~650 MB | `make_voice.py` |
+| `models/hf`: Kokoro-82M-8bit with its voices (Hugging Face `mlx-community/Kokoro-82M-8bit`, Apache 2.0) | ~340 MB | `make_voice.py` |
+| `.venv-lipsync`: numpy, OpenCV, librosa, PyTorch, transformers (`setup/requirements-video.txt`) | ~1.4 GB | `assemble.py`, `picture/`, `check.py` |
+| `models/whisper-tiny` (Hugging Face `openai/whisper-tiny`, MIT) | ~150 MB | `check.py` |
+| `tools/rhubarb`: Rhubarb Lip Sync 1.14 (GitHub DanielSWolf/rhubarb-lip-sync, MIT) | ~160 MB | lip-sync cues |
+
+Settings (`setup.py config`, stored in `~/.config/lecture-video/config.json`; environment
+variables `LECTURE_VIDEO_ENGINE`, `_WORKSPACE`, `_CHARACTERS`, `_CHROME` win over it):
+`engine` (the folder above), `workspace` (new projects, default `~/Desktop/Lecture Videos`),
+`characters` (the user's own presenters, default `<workspace>/characters`), `chrome`.
+
+Caches: `~/Library/Caches/lecture-video/` holds the gallery and voice tour (`gallery/`), the last
+presenter and voice choice (`last_choice.json`), prepared presenters (`picture-<name>-<hash>/`:
+image, cut-out, face points, `rig.json`, `rig_debug.png`, `preview.png`) and the compiled face
+finder (`tools/`). Deleting it is safe; it is rebuilt when needed.
+
+Per lecture, next to `lecture.json`: `build/slides` (HTML and PNG per slide state),
+`build/voice/<voice>/NN.wav` (+ `.key`), `build/lipsync/<voice>/` (Rhubarb cues),
+`build/narration.wav`, `build/timeline.json`, `build/check/`, and the results `<folder>.mp4`,
+`<folder>.srt` and, with `"deck": true`, `<folder>_slides.pdf`. The presenter animation
+(`build/presenter.mov`, about 1 GB) is deleted after encoding; it is re-made on every build.
+
+## Timings (Apple M5; `engine.speed_factor()` scales them: M1 about 2.2×, M2 1.8×, M3 1.4×, M4 1.15×)
+
+- install: 10–20 minutes, mostly downloads
+- slides: about 1 s per slide state, 4 at a time (unchanged ones are skipped)
+- presenter: about 3 s to prepare, once per picture (the face finder builds once, a few seconds)
+- voice: about 0.3 s per sentence (first load 2 s); unchanged sentences are reused
+- video: animation about 100 frames/s, Rhubarb about 0.6 s per sentence (8 at a time), encoding
+  about 20 s per 5 minutes
+- check: about 30 s
+- in all: a 5-minute lecture in about 3 minutes; `build.py <lecture.json> --estimate` gives the figure
+
+## Problems seen before
+
+- **Rhubarb does not start** ("Bad CPU type"): Rosetta is missing; the user runs
+  `softwareupdate --install-rosetta --agree-to-license`.
+- **The voice step tries to download**: `HF_HUB_OFFLINE=1` is set on purpose; the Kokoro model
+  and all its voices are installed by `setup.py install`. Any other model needs the user's
+  approval (name, source, size) and a licence check.
+- **Kokoro misreads a word**: add it to `say` or `phonemes` in lecture.json (see the format
+  guide). misaki needs spaCy's `en_core_web_sm` in the voice environment.
+- **Slides are blank or the build says Chrome is missing**: install Chrome, or point to another
+  Chromium browser with `setup.py config --chrome "/Applications/.../Contents/MacOS/..."`.
+- **Light patches on dimmed code blocks**: dimming must use opacity in the slide CSS, not an overlay.
+- **A picture presenter will not prepare** ("cannot be animated well"): open `rig_debug.png` in
+  its cache folder (green = upper lid, red = lower lid, cyan = iris, yellow = the line between the
+  lips). A side view, closed eyes, an open mouth or hair over the face are the usual causes: ask for
+  a better picture (`presenters.md`).
+- **The mouth opens in the wrong place** (a white strip under a moustache): the lip line follows the
+  darkest line between Vision's outer lip points; check `rig_debug.png` and `rig.mouth`.
+- **Disk fills up**: each lecture's `build/` keeps slides, voice and cues (100–200 MB); delete a
+  finished lecture's `build/` folder if space is short (the next build makes it again).
+
+## Removing it
+
+Delete the engine folder, `~/Library/Caches/lecture-video` and `~/.config/lecture-video`; the
+projects stay where they are.

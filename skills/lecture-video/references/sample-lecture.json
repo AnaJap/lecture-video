@@ -1,0 +1,27 @@
+{
+  "title": "A 20-second sample",
+  "label": "Introduction to Data Contracts · Sample",
+  "presenter": "maya",
+  "voice": "kokoro_bella",
+  "sample": true,
+  "slides": [
+    {"id": "title", "type": "title", "tag": "Sample",
+     "title": "Introduction to\nData Contracts",
+     "subtitle": "What they are, and why teams use them.",
+     "beats": [
+      {"text": "Hi everyone, and welcome!", "emo": "happy"},
+      {"text": "In this course, we'll look at data contracts, and why more and more teams rely on them.", "emo": "excited"}
+    ]},
+    {"id": "why", "type": "content", "heading": "Why it matters",
+     "blocks": [
+      {"id": "points", "type": "bullets", "items": [
+        "Producers and consumers agree on the **shape** of the data",
+        "Breaking changes are caught **before** they ship",
+        "Everyone knows who **owns** each dataset"]}
+     ],
+     "beats": [
+      {"text": "First, the people who produce data and the people who use it agree on its shape.", "show": "points:1"},
+      {"text": "So a breaking change is caught before it ships, not after.", "show": "points:2", "emo": "serious"}
+    ]}
+  ]
+}

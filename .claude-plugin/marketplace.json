@@ -1,0 +1,13 @@
+{
+  "name": "lecture-video",
+  "owner": { "name": "Ana" },
+  "metadata": { "description": "Narrated lecture videos with an animated presenter, made by Claude Code.", "version": "1.0.0" },
+  "plugins": [
+    {
+      "name": "lecture-video",
+      "source": "./",
+      "description": "Plan and make narrated, lip-synced lecture videos on any topic with an animated 3D presenter.",
+      "version": "1.0.0"
+    }
+  ]
+}

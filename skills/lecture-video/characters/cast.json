@@ -1,0 +1,17 @@
+{
+  "ana":     {"label": "Ana",      "gender": "female", "voice": "kokoro_heart",   "about": "long wavy brown hair, pink hoodie"},
+  "mariami": {"label": "Mariami",  "gender": "female", "voice": "kokoro_sarah",   "about": "long black hair, yellow clip, denim jacket over a yellow tee"},
+  "zakaria": {"label": "Zakaria",  "gender": "male",   "voice": "kokoro_michael", "about": "short dark hair, full beard, grey hoodie"},
+  "keti":    {"label": "Keti",     "gender": "female", "voice": "kokoro_emma",    "about": "long straight black hair, black blazer, gold necklace"},
+  "anna":    {"label": "Anna",     "gender": "female", "voice": "kokoro_heart",   "about": "long wavy brown hair, beige cable-knit sweater"},
+  "chloe":   {"label": "Chloe",    "gender": "female", "voice": "kokoro_emma",    "about": "platinum bob, freckles, denim jacket"},
+  "elena":   {"label": "Elena",    "gender": "female", "voice": "kokoro_sarah",   "about": "chestnut layered hair, terracotta linen blouse"},
+  "maya":    {"label": "Maya",     "gender": "female", "voice": "kokoro_bella",   "about": "wavy brown bob, round glasses, cream cable-knit sweater"},
+  "nia":     {"label": "Nia",      "gender": "female", "voice": "kokoro_bella",   "about": "natural curly afro, olive utility jacket"},
+  "priya":   {"label": "Priya",    "gender": "female", "voice": "kokoro_heart",   "about": "long dark wavy hair, mustard turtleneck"},
+  "aris":    {"label": "Aris",     "gender": "male",   "voice": "kokoro_fable",   "about": "dark curls, stubble, sage linen shirt"},
+  "david":   {"label": "David",    "gender": "male",   "voice": "kokoro_george",  "about": "salt-and-pepper hair, grey beard, navy quarter-zip"},
+  "kenji":   {"label": "Kenji",    "gender": "male",   "voice": "kokoro_puck",    "about": "swept-back black hair, green overshirt"},
+  "marcus":  {"label": "Marcus",   "gender": "male",   "voice": "kokoro_michael", "about": "short fade, full beard, charcoal bomber jacket"},
+  "mateo":   {"label": "Mateo",    "gender": "male",   "voice": "kokoro_fenrir",  "about": "dark wavy hair, stubble, rust corduroy jacket"}
+}
