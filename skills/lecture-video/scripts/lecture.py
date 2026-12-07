@@ -14,7 +14,7 @@ EMOS = ("neutral", "happy", "excited", "curious", "serious", "surprised")
 SLIDE_TYPES = ("title", "content", "section", "resources")
 BLOCK_TYPES = ("code", "output", "table", "bullets", "note", "image", "row")
 RESOURCE_BLOCKS = ("materials", "notebooks", "links", "slack", "contact")
-WORDS_PER_SEC = 2.3          # Kokoro Heart at speed 0.9, measured on a real lecture
+WORDS_PER_SEC = 3.0          # Kokoro at speed 0.9 (pauses counted apart), from 4 built lectures: within 10%
 
 
 def load(path):

@@ -166,8 +166,8 @@ flowchart LR
 - **Video**: FFmpeg puts slides, narration and presenter together; the result is checked by
   listening to it with Whisper and by contact sheets of the slides and the face.
 
-Building a 5-minute lecture takes about 3 minutes on an M5 (about twice that on an M1, longer on
-a Windows PC; the skill tells you the figure for your computer).
+Building a 5-minute lecture takes about 3 minutes on an M5 (about twice that on an M1) and about
+12 minutes on a 4-core Windows PC; the skill tells you the figure for your computer.
 
 ## Where things are
 

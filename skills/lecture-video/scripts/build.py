@@ -33,10 +33,7 @@ def estimate(lec, prepared=True):
     words = sum(len(b["text"].split()) for b in bs)
     dur = words / lecture.WORDS_PER_SEC + 0.55 * len(bs) + 1.3 * len(lec["slides"]) + 1.0 * len(lecture.sections(lec))
     states = len({(b["slide"], b.get("show", "")) for b in bs} | {(s["id"], "") for s in lec["slides"]})
-    f = engine.speed_factor()
-    est = {"slides": 0.3 * states + 2, "deck": 3, "presenter": 0 if prepared else 30,
-           "voice": 0.3 * len(bs) + 3 if engine.VOICE_BACKEND == "mlx" else 0.6 * len(bs) + 25, "video": 0.33 * dur + 0.08 * len(bs) + 10, "check": 30}
-    return dur, {k: v * f for k, v in est.items()}
+    return dur, engine.build_seconds(states, len(bs), dur, prepared)
 
 
 def cut(lec, seconds):
@@ -95,7 +92,7 @@ def main():
         steps = [s.strip() for s in args.steps.split(",") if s.strip()]
     else:
         steps = [s for s in STEPS if s != "deck" or (lec.get("deck") and not lec.get("sample"))]
-    dur, est = estimate(lec, prepared=(layers / "done").exists())
+    dur, est = estimate(lec, prepared=(layers / "done").exists() or bool(cast.ready_faces(entry["image"])))
     est = {k: v for k, v in est.items() if k in steps}
     if args.estimate:
         print(f"video about {dur / 60:.1f} min; build about {sum(est.values()) / 60:.1f} min on this computer "

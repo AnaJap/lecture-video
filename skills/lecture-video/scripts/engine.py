@@ -228,6 +228,24 @@ def speed_factor():
     return measured_speed() or 3.0                   # not yet measured: a cautious guess
 
 
+def build_seconds(states, beats, dur, prepared=True):
+    """Seconds per build step here, for a lecture with `states` slide states, `beats` sentences and a
+    video `dur` seconds long: measured on an Apple M5 and scaled by speed_factor(). Away from a Mac
+    the voice and the check (PyTorch, on all the processor's cores) slow down less than the
+    slides and the animation: by the factor's square root (measured on GitHub's Windows computer)."""
+    f = speed_factor()
+    g = f if IS_MAC else f ** 0.5
+    voice = 0.3 * beats + 3 if VOICE_BACKEND == "mlx" else 0.6 * beats + 25
+    return {"slides": (0.3 * states + 2) * f, "deck": 3 * f, "presenter": 0 if prepared else 30 * f,
+            "voice": voice * g, "video": (0.33 * dur + 0.08 * beats + 10) * f, "check": 30 * g}
+
+
+def five_minute_build():
+    """Minutes a typical 5-minute lecture (50 sentences, 45 slide states) takes to build here."""
+    est = build_seconds(45, 50, 300)
+    return sum(v for k, v in est.items() if k not in ("deck", "presenter")) / 60
+
+
 def missing(steps):
     out = []
     for step in steps:

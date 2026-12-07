@@ -86,17 +86,21 @@ Per lecture, next to `lecture.json`: `build/slides` (HTML and PNG per slide stat
 `<folder>.srt` and, with `"deck": true`, `<folder>_slides.pdf`. The presenter animation
 (`build/presenter.mov`, about 1 GB) is deleted after encoding; it is re-made on every build.
 
-## Timings (Apple M5; `engine.speed_factor()` scales them: M1 about 2.2×, M2 1.8×, M3 1.4×, M4 1.15×; on Windows a short timing test after the install gives the factor)
+## Timings (Apple M5; `engine.build_seconds()` scales them by `engine.speed_factor()`: M1 about 2.2×, M2 1.8×, M3 1.4×, M4 1.15×; on Windows a short timing test after the install gives the factor, and the voice and the check slow down only by its square root)
 
 - install: 10–20 minutes, mostly downloads
 - slides: about 1 s per slide state, 4 at a time (unchanged ones are skipped)
-- presenter: about 3 s to prepare, once per picture (the face finder builds once, a few seconds)
+- presenter: about 1 s for the 15 that come with the skill (their face files ship with it);
+  a new character about 3 s on a Mac (the face finder builds once, a few seconds), longer on Windows
 - voice: about 0.3 s per sentence on MLX (first load 2 s); with PyTorch (Windows) about 0.6 s per
   sentence on the processor, plus about 25 s to load; unchanged sentences are reused
 - video: animation about 100 frames/s, Rhubarb about 0.6 s per sentence (8 at a time), encoding
   about 20 s per 5 minutes
 - check: about 30 s
 - in all: a 5-minute lecture in about 3 minutes; `build.py <lecture.json> --estimate` gives the figure
+- measured on GitHub's Windows test computer (4 cores, 16 GB; speed factor about 4.3): install
+  1.5–2 minutes on its fast network; a 4-minute lecture (52 sentences) in 10 minutes: slides 61 s,
+  voice 112 s, video 340 s, check 75 s
 
 ## Problems seen before
 

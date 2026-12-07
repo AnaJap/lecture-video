@@ -179,11 +179,10 @@ def check():
                        "1 GB per lecture while it builds)")
     print("Verdict:  " + ("; ".join(verdict) if verdict else
                           "OK" + (" (it will be slower with less than 16 GB memory)" if m["ram_gb"] < REC["ram_gb"] else "")))
-    f = engine.speed_factor()
     rough = not engine.IS_MAC and engine.measured_speed() is None
-    print(f"Speed:    a 5-minute lecture builds in about {max(2, round(3 * f))} minutes here"
+    print(f"Speed:    a 5-minute lecture builds in about {max(2, round(engine.five_minute_build()))} minutes here"
           + (" (a rough guess until the engine is installed and has timed this computer)" if rough else "")
-          + " (the first build of a presenter adds half a minute)")
+          + " (a new character's first build adds half a minute)")
 
     print("\nTools on this computer (the user installs these; some ask for the password or an administrator):")
     todo_user = []
