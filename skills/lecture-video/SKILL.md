@@ -29,7 +29,9 @@ printed by `scripts/engine.py`), wherever it says `<engine>/.venv-lipsync/bin/py
 **Work through the parts in order, as a conversation.** Don't jump to building: first agree on the
 content, then the setup, then the look, then a sample. Ask a few questions at a time with
 AskUserQuestion (it allows 4 options per question; "Other" lets the user type anything), and give
-each question a recommended first option. Keep `plan.md` in the project folder up to date: it is
+each question a recommended first option. A choice with more than four answers that the user can
+see (the presenter gallery) is asked in plain text instead, and a question whose options depend
+on an earlier answer (the voice, on the presenter) waits for that answer. Keep `plan.md` in the project folder up to date: it is
 the shared record of what was decided and what is done.
 
 ## Part 1. Content: what the videos are about
@@ -93,24 +95,30 @@ is done; finish with `setup.py check` again. Details, timings and fixes: `refere
 
 ## Part 3. Presenter and voice
 
-1. Prepare the chooser (cached; the first time about half a minute):
+Two questions, one after the other: the voices offered depend on who presents.
+
+1. **Presenter.** Prepare the gallery and the last choice (cached; the first time a few seconds):
    ```bash
    python3 scripts/gallery.py presenters
-   python3 scripts/gallery.py voices
    python3 scripts/gallery.py choice
    ```
-   The first prints the gallery picture (all presenters, numbered), the second the voice tour
-   (every voice introduces itself, female voices first), the third the last choice, if any.
-2. Send both files with SendUserFile (gallery with `display: render`), in one call.
-3. Ask with AskUserQuestion, both questions in one call (say that "Other" takes any name from the
-   gallery or the tour, or "a new character"):
-   - Presenter: the last choice first (if there is one), then the next ones in gallery order
-     (`cast.py` order: Ana, Mariami, Zakaria, Keti, ...), four options in all.
-   - Voice: "Its usual voice" first (shown in the gallery), then Heart (female, American),
-     Michael (male, American), George (male, British), or Bella / Fenrir when one of these is the
-     usual voice already. Voices are only these 9 Kokoro voices: don't make, clone or download
-     other voices.
-4. Remember the answer (offered first next time) and use it in every `lecture.json`:
+   Send the gallery picture (every presenter, numbered, with its usual voice) with SendUserFile
+   (`display: render`). Then ask in plain text, not with AskUserQuestion (that shows only four
+   options, and the gallery has more): which presenter, by number or name; name the last choice,
+   if there is one, and say that a new character is possible too. Wait for the answer.
+2. **Voice**, matching the presenter: women get the female voices, men the male ones (the gender
+   is on the gallery card and in `python3 scripts/cast.py`):
+   ```bash
+   python3 scripts/gallery.py voices female      # or male; nothing when the gender is not known
+   ```
+   It prints the voice tour of those voices (each introduces itself). Send it with SendUserFile,
+   then ask with AskUserQuestion: the presenter's usual voice first ("Its usual voice: Puck"), then
+   the other voices of the same gender, four options in all. Female: Heart, Bella, Sarah, Emma.
+   Male: Michael, Fenrir, Puck, George, Fable; name the one left out in the question ("Other" takes
+   it). Gender not known: the full tour, and the usual voice, Heart, Michael, George. Offer a voice
+   of the other gender only when the user asks for one. Voices are only these 9 Kokoro voices:
+   don't make, clone or download other voices.
+3. Remember the answer (offered first next time) and use it in every `lecture.json`:
    `python3 scripts/gallery.py choice <presenter> <voice>`.
 
 **None of them fits?** Follow `references/presenters.md`: the user makes a new character in Gemini

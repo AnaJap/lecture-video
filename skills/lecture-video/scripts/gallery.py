@@ -1,7 +1,8 @@
 """Make the chooser material shown to the user when a lecture starts (presenter gallery, voice tour).
 
   python3 gallery.py presenters            # -> <cache>/gallery/presenters.png (all looks, numbered)
-  python3 gallery.py voices                # -> <cache>/gallery/voice_tour.wav + one clip per voice
+  python3 gallery.py voices [female|male]  # -> <cache>/gallery/voice_tour[_female|_male].wav (all voices,
+                                           #    or those that match the presenter) + one clip per voice
   python3 gallery.py choice                # print the last choice (presenter, voice), if any
   python3 gallery.py choice PRESENTER VOICE   # remember a choice (offered first next time)
 
@@ -52,7 +53,7 @@ p.sub {{ font-size: 24px; color: #6B6A64; margin: 0 48px 24px; }}
 .about {{ font-size: 20px; color: #3D3C38; margin-top: 6px; line-height: 1.35; min-height: 54px; }}
 .voice {{ font-size: 19px; color: #0F6E56; margin-top: 6px; }}
 </style></head><body><h1>Presenters</h1>
-<p class="sub">Pick one by name or number. Any presenter can use any voice; the one shown is its usual match.</p>
+<p class="sub">Write the number or the name of the one you want. The voice shown is the usual one; the voice is chosen next.</p>
 <div class="grid">{''.join(cards)}</div></body></html>"""
     html = OUT / "presenters.html"
     html.write_text(doc, encoding="utf-8")
@@ -64,8 +65,11 @@ p.sub {{ font-size: 24px; color: #6B6A64; margin: 0 48px 24px; }}
     print(png)
 
 
-def voices():
-    subprocess.run([str(engine.VOICE_PY), str(engine.SCRIPTS / "make_voice.py"), "--tour", str(OUT)], check=True)
+def voices(gender=None):
+    if gender not in (None, cast.F, cast.M):
+        sys.exit(f"voices: female, male or nothing (all voices), not {gender!r}")
+    subprocess.run([str(engine.VOICE_PY), str(engine.SCRIPTS / "make_voice.py"), "--tour", str(OUT),
+                    *([gender] if gender else [])], check=True)
 
 
 def choice(args):
@@ -80,7 +84,7 @@ if __name__ == "__main__":
     if what == "presenters":
         presenters()
     elif what == "voices":
-        voices()
+        voices(sys.argv[2] if len(sys.argv) > 2 else None)
     elif what == "choice":
         choice(sys.argv[2:])
     else:

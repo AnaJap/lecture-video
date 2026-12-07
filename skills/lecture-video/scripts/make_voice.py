@@ -122,10 +122,11 @@ def synth(model, cfg, text, out_wav: Path):
     raw.unlink()
 
 
-def tour(out: Path):
-    """One short self-introduction per Kokoro voice, plus all of them in one file (cached)."""
+def tour(out: Path, gender=None):
+    """One short self-introduction per Kokoro voice, plus them all in one file (cached): every voice,
+    or only the female or the male ones (voice_tour_female.wav, voice_tour_male.wav)."""
     out.mkdir(parents=True, exist_ok=True)
-    names = [k for k, v in VOICES.items() if v["model"] == KOKORO]
+    names = [k for k, v in VOICES.items() if v["model"] == KOKORO and gender in (None, v["gender"])]
     model = None
     clips = []
     for k in names:
@@ -136,7 +137,7 @@ def tour(out: Path):
             synth(model, VOICES[k], line, w)
             said.write_text(line, encoding="utf-8")
         clips.append(w)
-    dest = out / "voice_tour.wav"
+    dest = out / (f"voice_tour_{gender}.wav" if gender else "voice_tour.wav")
     if not dest.exists() or dest.stat().st_mtime < max(c.stat().st_mtime for c in clips):
         ins = sum((["-i", str(c)] for c in clips), [])
         pads = "".join(f"[{i}:a]apad=pad_dur=0.9[a{i}];" for i in range(len(clips)))
@@ -150,7 +151,8 @@ def tour(out: Path):
 
 def main():
     if "--tour" in sys.argv:
-        tour(Path(sys.argv[sys.argv.index("--tour") + 1]))
+        i = sys.argv.index("--tour")
+        tour(Path(sys.argv[i + 1]), sys.argv[i + 2] if len(sys.argv) > i + 2 else None)
         return
     ap = argparse.ArgumentParser()
     ap.add_argument("lecture")

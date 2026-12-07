@@ -106,10 +106,11 @@ Claude then works through five parts with you:
    where they are), whether to research the topic, the format (notebooks, slides, or both), how
    many lectures, where viewers ask questions, and where to create the project (by default
    `~/Desktop/Lecture Videos/<Project name>`). It writes `plan.md` there and asks you to confirm.
-2. **Technical**: what your Mac has, what needs installing (with sizes), the minimum
+2. **Technical**: what your computer has, what needs installing (with sizes), the minimum
    requirements, and that narration is English only. Nothing is downloaded without your yes.
-3. **Presenter and voice**: a gallery of the 15 presenters and a tour of the 9 voices; you
-   pick. None fits? It tells you how to make your own character in Gemini (see below).
+3. **Presenter and voice**: a numbered gallery of the 15 presenters (you write a number or a
+   name), then a tour of the voices that suit that presenter (female or male) to pick from.
+   None fits? It tells you how to make your own character in Gemini (see below).
 4. **Time and a sample**: how long the whole series will take, and a 20-second sample with your
    presenter and voice on your topic before it makes everything.
 5. **The lectures**: it writes each one, builds it, checks it (slide layout, the presenter's
@@ -187,7 +188,7 @@ in place of `python3`):
 ```bash
 python3 scripts/setup.py check
 ```
-(your Mac, what is installed and what is missing)
+(this computer, what is installed and what is missing)
 
 ```bash
 python3 scripts/build.py path/to/lecture.json --estimate

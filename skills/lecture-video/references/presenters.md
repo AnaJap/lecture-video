@@ -43,7 +43,8 @@ use any of them. Don't create, clone or download other voices.
 | kokoro_george | George | male, British |
 | kokoro_fable | Fable | male, British, storyteller |
 
-`python3 scripts/gallery.py voices` makes the voice tour (each voice introduces itself).
+`python3 scripts/gallery.py voices female` (or `male`, or nothing for all 9) makes the voice tour
+(each voice introduces itself); the voices offered match the presenter's gender.
 
 ## A new character
 
