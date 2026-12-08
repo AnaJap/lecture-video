@@ -187,7 +187,9 @@ def block(b, refs):
         cls = "code" if t == "code" else "out " + b.get("style", "")
 
         def inner(hl):
-            body = "".join(f"<span class='ln{' hl' if i in hl else ''}'>{highlight(l) if t == 'code' else html.escape(l)}</span>"
+            # an empty span has no height, so a blank line gets a no-break space and keeps its place
+            body = "".join(f"<span class='ln{' hl' if i in hl else ''}'>"
+                           f"{(highlight(l) if t == 'code' else html.escape(l)) or '&nbsp;'}</span>"
                            for i, l in enumerate(src, 1))
             size = f' style="font-size:{b["size"]}px"' if b.get("size") else ""
             return f"<pre class='{cls}'{size}>{body}</pre>"
