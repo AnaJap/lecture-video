@@ -55,8 +55,10 @@ VOICES = {   # Kokoro only (the Qwen3 voice models were removed on 2026-12-05)
 }
 TOUR_LINE = "Hi, I'm {name}! Today, let's explore something new together, one example at a time."
 SAY = {"DataFrames": "data frames", "DataFrame": "data frame",
+       "JSON": "Jason", "json": "jason",   # Kokoro spells JSON out letter by letter and drops lowercase json
+       "Zürich": "Zurich",                 # with the umlaut the fallback says "Zoo-ritch"
        "#data_engineering_guild": "data engineering guild channel"}
-PHONEMES = {"ANSI": "ˈænsi"}
+PHONEMES = {"ANSI": "ˈænsi", "Scala": "skˈɑlə"}   # Scala: SKAH-la, not SKAY-la
 SAMPLE_BEATS = 4
 
 
