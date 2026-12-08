@@ -9,7 +9,8 @@ Every video is 1080p: slides on the left (text, tables, code with its real outpu
 3D animated-film style presenter in the corner who speaks with lip-sync, blinks, raises the brows
 on emphasised words and glances at the slide while the part being explained lights up. Section
 cards state the goal of each part, and the last slide lists the materials, docs and where to ask
-questions. Captions (`.srt`) come with every video, and a PDF of the slides if you want it.
+questions. Captions come inside every video as a subtitle track you can switch on and off in the
+player, and as an `.srt` file next to it; a PDF of the slides if you want it.
 
 It runs **locally and free**, on a **Mac with Apple silicon** or a **Windows 10/11 PC**. Narration is **English only**.
 

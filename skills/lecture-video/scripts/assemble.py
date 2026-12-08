@@ -3,8 +3,8 @@
   <engine>/.venv-lipsync/bin/python assemble.py LECTURE.json --build BUILD --voice VOICE --presenter-dir DIR --out OUT.mp4
 
 Needs BUILD/voice/<voice>/NN.wav (make_voice.py), BUILD/slides/*.png (render_slides.py) and a prepared
-picture presenter (picture/prepare.py). Writes OUT.mp4 (1080p H.264 + AAC), OUT.srt (captions) and
-BUILD/timeline.json.
+picture presenter (picture/prepare.py). Writes OUT.mp4 (1080p H.264 + AAC + a switchable English
+subtitle track), OUT.srt (the same captions) and BUILD/timeline.json.
 
 Pacing (the user asked for a slower narrator with bigger pauses, and a small break between sections):
   LEAD_IN         silence before the first sentence
@@ -115,7 +115,8 @@ def main():
 
     # 4. captions and timeline (check.py uses the timeline)
     srt = [f"{i + 1}\n{srt_time(s)} --> {srt_time(s + d)}\n{b['text']}\n" for i, (b, (s, d, _)) in enumerate(zip(beats, timeline))]
-    out.with_suffix(".srt").write_text("\n".join(srt), encoding="utf-8")
+    srt_path = out.with_suffix(".srt")
+    srt_path.write_text("\n".join(srt), encoding="utf-8")
     (build / "timeline.json").write_text(json.dumps({
         "total": total, "voice": args.voice,
         "beats": [{"i": i, "slide": b["slide"], "slide_type": b["slide_type"], "show": b.get("show", ""),
@@ -130,16 +131,20 @@ def main():
     puppet.make(beats, timeline, total, narration, voice_dir, presenter, rig_dir=Path(args.presenter_dir),
                 lipsync_dir=build / "lipsync" / args.voice, backdrop=theme.backdrop_bgr(lec.get("theme")))
 
-    # 6. compose
+    # 6. compose. The captions also go inside the video as a subtitle track (mov_text, English), which
+    # viewers switch on and off in the player's subtitle menu (QuickTime, VLC, IINA); the .srt stays
+    # next to the video for upload sites that want it separately.
     x, y = 1920 - animate.SIZE - MARGIN_RIGHT, 1080 - animate.SIZE
     run(["ffmpeg", "-v", "error", "-y",
          "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-i", str(presenter), "-i", str(narration),
+         "-i", str(presenter), "-i", str(narration), "-i", str(srt_path),
          "-filter_complex",
          f"[0:v]fps=25,scale=1920:1080,format=yuv420p[bg];[1:v]format=rgba[tw];"
          f"[bg][tw]overlay={x}:{y}:format=auto:shortest=1,format=yuv420p[v]",
-         "-map", "[v]", "-map", "2:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium",
-         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+         "-map", "[v]", "-map", "2:a", "-map", "3:s", "-c:v", "libx264", "-crf", "20", "-preset", "medium",
+         "-c:a", "aac", "-b:a", "128k", "-c:s", "mov_text",
+         "-metadata:s:s:0", "language=eng", "-metadata:s:s:0", "title=English",
+         "-movflags", "+faststart",
          "-t", f"{total:.3f}", str(out)])
     print("wrote", out, f"{duration(out):.1f} s, {out.stat().st_size / 1e6:.1f} MB")
     presenter.unlink(missing_ok=True)    # large (lossless with transparency) and re-made on every build

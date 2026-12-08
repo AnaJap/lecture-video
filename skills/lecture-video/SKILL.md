@@ -9,7 +9,8 @@ A lecture video is a 1080p video: slides on the left show the content (text, tab
 output, pictures), and a presenter in the bottom-right corner talks with lip-sync, blinks, raises
 the brows on emphasised words and glances at the slide while the part being talked about lights up.
 Section cards between parts state each part's goal; the last slide lists materials, docs and where
-to ask questions. Captions (`.srt`) come with every video, and a PDF of the slides on request.
+to ask questions. English captions come inside every video as a subtitle track viewers switch on and off
+in the player, and as an `.srt` file next to it; a PDF of the slides on request.
 
 Narration is **English only** (Kokoro voices). Everything runs locally and free, on a Mac with
 Apple silicon or on Windows 10/11 (64-bit): Kokoro for the voice (on Apple's MLX on a Mac, on
